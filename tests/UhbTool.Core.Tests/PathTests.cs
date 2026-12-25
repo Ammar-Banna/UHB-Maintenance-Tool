@@ -32,7 +32,7 @@ public sealed class PathTests : IDisposable
     [Fact]
     public void Catalogue_checks_program_files_except_where_the_file_is_unknown()
     {
-        var folders = CatalogStore.Default().Programs.Where(p => p.Verify.Any(v => !v.StartsWith("appx:") && Path.GetExtension(v) is not (".exe" or ".jar"))).Select(p => p.Id);
+        var folders = CatalogStore.Default().Programs.Where(p => p.Verify.Any(v => !v.StartsWith("appx:") && Path.GetExtension(v).ToLowerInvariant() is not (".exe" or ".jar"))).Select(p => p.Id);
         Assert.Equal(["dynamic-web-twain", "timetables", "typing-master", "webex"], folders);
     }
 
