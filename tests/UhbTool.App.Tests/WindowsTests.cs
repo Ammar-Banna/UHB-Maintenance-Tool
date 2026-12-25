@@ -61,6 +61,15 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
     public void The_same_account_is_not_reported_as_another_user() => Assert.Null(Desktop.OtherSignedInUser());
 
     [Fact]
+    public void Reads_the_device_for_the_log()
+    {
+        var device = DeviceReader.Read();
+        output.WriteLine($"DEVICE {device}");
+        Assert.Equal(Environment.MachineName, device.Name);
+        Assert.NotEqual("", device.Model);
+    }
+
+    [Fact]
     public void PowerShell_errors_carry_their_message()
     {
         Assert.Equal("مرحبا", WindowsHost.PowerShell("'مرحبا'"));

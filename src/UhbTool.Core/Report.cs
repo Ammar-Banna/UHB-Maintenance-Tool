@@ -5,6 +5,8 @@ namespace UhbTool.Core;
 
 public sealed record Report(string Device, string Group, DateTime Finished, IReadOnlyList<TaskResult> Results)
 {
+    public string Serial { get; init; } = "";
+    public string Technician { get; init; } = "";
     public int Count(Outcome outcome) => Results.Count(r => r.Outcome == outcome);
     public bool RestartNeeded => Results.Any(r => r.RestartNeeded);
 
@@ -22,6 +24,8 @@ public sealed record Report(string Device, string Group, DateTime Finished, IRea
     {
         static string E(string s) => WebUtility.HtmlEncode(s);
         string T(string key, params object[] args) => E(new Msg(key, args).In(language));
+
+        string Line(string key, string value) => value == "" ? "" : $"<br>{T(key)}: <bdi>{E(value)}</bdi>";
 
         var rows = new StringBuilder();
         foreach (var r in Results.OrderBy(r => r.Outcome switch { Outcome.Failed => 0, Outcome.NotRun => 1, Outcome.Succeeded => 2, _ => 3 }))
@@ -41,7 +45,7 @@ public sealed record Report(string Device, string Group, DateTime Finished, IRea
             </style></head>
             <body>
             <h1>{{T("report.title")}}</h1>
-            <p>{{T("report.device")}}: <bdi><b>{{E(Device)}}</b></bdi><br>{{T("report.group")}}: {{E(Group)}}<br>{{T("report.date")}}: <bdi>{{Finished:yyyy-MM-dd HH:mm}}</bdi></p>
+            <p>{{T("report.device")}}: <bdi><b>{{E(Device)}}</b></bdi>{{Line("log.serial", Serial)}}<br>{{T("report.group")}}: {{E(Group)}}{{Line("log.technician", Technician)}}<br>{{T("report.date")}}: <bdi>{{Finished:yyyy-MM-dd HH:mm}}</bdi></p>
             <p><b>{{T("report.summary", Count(Outcome.Succeeded), Count(Outcome.Failed), Count(Outcome.Skipped), Count(Outcome.NotRun))}}</b>{{(RestartNeeded ? "<br>" + T("report.restart") : "")}}</p>
             <table><thead><tr><th>{{T("report.task")}}</th><th>{{T("report.result")}}</th><th>{{T("report.detail")}}</th><th>{{T("report.time")}}</th></tr></thead>
             <tbody>

@@ -71,6 +71,7 @@ public sealed class MainViewModel(AppServices services) : Observable
     private List<TaskRow> _rows = [];
     private GroupItem? _group;
     private bool _closeApps;
+    private string _technician = services.Settings.Technician;
     private Msg? _notice = services.Store.LoadWarning;
     private RunControl? _control;
     private TaskRow? _current;
@@ -83,6 +84,8 @@ public sealed class MainViewModel(AppServices services) : Observable
     public List<Section> Sections { get; private set; } = [];
     public string? ReportPath { get; private set; }
     public bool CloseApps { get => _closeApps; set => Set(ref _closeApps, value); }
+
+    public string Technician { get => _technician; set => Set(ref _technician, value); }
 
     public GroupItem? Group
     {
@@ -252,7 +255,9 @@ public sealed class MainViewModel(AppServices services) : Observable
             for (var i = 0; i < _rows.Count; i++) _rows[i].Result = results[i];
             _services.Learn(results);
             _finished = _total;
-            _report = new(Environment.MachineName, _group!.Name, DateTime.Now, results);
+            var device = await _services.DeviceAsync();
+            var technician = Technician.Trim();
+            _report = new(device.Name, _group!.Name, DateTime.Now, results) { Serial = device.Serial, Technician = technician };
             Phase = Phase.Done;
             // What needs attention comes first.
             Sections = new[] { Outcome.Failed, Outcome.NotRun, Outcome.Succeeded, Outcome.Skipped }
@@ -260,6 +265,7 @@ public sealed class MainViewModel(AppServices services) : Observable
                 .Where(s => s.Rows.Count > 0).ToList();
             try { ReportPath = _report.Save(_services.ReportsFolder, Loc.Instance.Language); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _notice = new("done.reportFailed", e.Message); }
+            if (_services.Record(_report, device, _group.Group) is { } problem) _notice ??= problem;
         }
         finally
         {

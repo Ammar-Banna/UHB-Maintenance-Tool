@@ -35,6 +35,8 @@ public static class PasswordHash
 public sealed record Settings
 {
     public string Language { get; init; } = "ar";
+    /// <summary>Who is using the tool, for the reports and the device log.</summary>
+    public string Technician { get; init; } = "";
     public string? PasswordHash { get; init; }
 }
 

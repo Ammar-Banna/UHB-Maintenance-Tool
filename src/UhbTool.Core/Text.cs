@@ -216,6 +216,28 @@ public static class Text
         ["catalog.usedBackup"] = ("ملف البرامج تالف، فاستُخدمت النسخة الاحتياطية. حُفظ التالف باسم catalog.json.damaged.", "The program list was damaged, so the backup was used. The damaged file was kept as catalog.json.damaged."),
         ["catalog.usedDefault"] = ("ملف البرامج تالف، فاستُخدمت القائمة الأصلية. حُفظ التالف باسم catalog.json.damaged.", "The program list was damaged, so the original list was used. The damaged file was kept as catalog.json.damaged."),
 
+        // Device log
+        ["log.button"] = ("سجل الأجهزة", "Device log"),
+        ["log.empty"] = ("السجل فارغ. يُضاف كل جهاز بعد انتهاء تجهيزه.", "The log is empty. Each device is added when its setup finishes."),
+        ["log.failed"] = ("تعذّر تحديث سجل الأجهزة: {0}", "The device log could not be updated: {0}"),
+        ["log.workbookFailed"] = ("سُجّل الجهاز، لكن تعذّر تحديث ملف Excel. إن كان مفتوحًا فأغلقه، ثم اضغط «سجل الأجهزة».", "The device was logged, but the Excel file could not be updated. If it is open, close it, then press Device log."),
+        ["log.devices"] = ("الأجهزة", "Devices"),
+        ["log.allRuns"] = ("كل مرات التشغيل", "All runs"),
+        ["log.device"] = ("اسم الجهاز", "Device name"),
+        ["log.serial"] = ("الرقم التسلسلي", "Serial number"),
+        ["log.model"] = ("الطراز", "Model"),
+        ["log.group"] = ("المجموعة", "Group"),
+        ["log.technician"] = ("اسم الفني", "Technician"),
+        ["log.last"] = ("آخر تجهيز", "Last setup"),
+        ["log.date"] = ("التاريخ", "Date"),
+        ["log.state"] = ("الحالة", "State"),
+        ["log.complete"] = ("مكتمل", "Complete"),
+        ["log.incomplete"] = ("غير مكتمل", "Incomplete"),
+        ["log.unfinished"] = ("ما لم يكتمل", "Unfinished tasks"),
+        ["log.runs"] = ("مرات التشغيل", "Runs"),
+        ["log.minutes"] = ("المدة بالدقائق", "Minutes"),
+        ["log.report"] = ("ملف التقرير", "Report file"),
+
         // Report
         ["report.title"] = ("تقرير تجهيز الجهاز", "Device setup report"),
         ["report.device"] = ("الجهاز", "Device"),

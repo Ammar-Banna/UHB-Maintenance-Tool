@@ -74,6 +74,9 @@ public partial class MainWindow : Window
         Model.Notify(null);
         Model.SetPreparing(true);
 
+        var technician = Model.Technician.Trim();
+        if (technician != _services.Settings.Technician) _services.SaveSettings(_services.Settings with { Technician = technician });
+
         // Every question comes before the run, so it can then go on alone.
         string? password = null;
         if (programs.Any(p => p.Action == "admin-user"))
@@ -120,8 +123,29 @@ public partial class MainWindow : Window
 
     private void Report_Click(object sender, RoutedEventArgs e)
     {
-        // Through Explorer, so the browser does not inherit administrator rights.
-        try { Process.Start("explorer.exe", $"\"{Model.ReportPath}\""); }
+        Open(Model.ReportPath!);
+    }
+
+    private void Log_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_services.Log.Read().Count == 0) { Dialog.Tell(this, Loc.Get("log.empty")); return; }
+            // Made again each time, in the current language.
+            _services.Log.SaveWorkbook(Loc.Instance.Language);
+        }
+        // Most likely open in Excel already: show that one.
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            if (!File.Exists(_services.Log.WorkbookPath)) { Dialog.Tell(this, Loc.Get("log.failed", error.Message)); return; }
+        }
+        Open(_services.Log.WorkbookPath);
+    }
+
+    private void Open(string path)
+    {
+        // Through Explorer, so the other program does not inherit administrator rights.
+        try { Process.Start("explorer.exe", $"\"{path}\""); }
         catch (Win32Exception error) { Dialog.Tell(this, Loc.Get("done.openFailed", error.Message)); }
     }
 

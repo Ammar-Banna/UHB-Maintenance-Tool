@@ -46,6 +46,9 @@
     <DockPanel Background="White">
       <Image DockPanel.Dock="Top" Source="Assets/logo.png" Margin="24,28,24,28" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="University of Hafr Al Batin" />
       <StackPanel DockPanel.Dock="Bottom" Margin="8,8,8,16">
+        <Label Content="{app:T log.technician}" Target="{Binding ElementName=Technician}" Padding="12,0,12,4" Foreground="{StaticResource InkSoft}" />
+        <TextBox x:Name="Technician" Text="{Binding Technician, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Idle}" MaxLength="60" Margin="12,0,12,12" />
+        <Button Style="{StaticResource Quiet}" HorizontalContentAlignment="Left" Padding="12,8" Content="{app:T log.button}" Click="Log_Click" />
         <Button Style="{StaticResource Quiet}" HorizontalContentAlignment="Left" Padding="12,8" Content="{app:T app.manage}" Click="Manage_Click" IsEnabled="{Binding Idle}" />
         <Button Style="{StaticResource Quiet}" HorizontalContentAlignment="Left" Padding="12,8" Content="{app:T app.language}" Click="Language_Click" />
       </StackPanel>
