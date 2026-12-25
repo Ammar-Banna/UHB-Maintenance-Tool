@@ -162,10 +162,12 @@ public static class InstallerDetector
         if (ReadProgram(file) is not var (program, attached, sections)) return new(Certainty.Unknown);
         var productName = VersionString(program, "ProductName");
         var described = new[] { productName, VersionString(program, "FileDescription") }.OfType<string>().ToList();
+        // Some installers name the tool that built them instead of the program inside.
+        if (productName is not null && Regex.IsMatch(productName, "operating system|updater?|^setup|installer$", RegexOptions.IgnoreCase)) productName = null;
 
         static bool Matches(string? pattern, string text) => pattern is not null && Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         if (Products.FirstOrDefault(p => Matches(p.File, fileName) || described.Any(d => Matches(p.Product, d))) is { } product)
-            return new(Certainty.Product, product.Name, product.Arguments, product.Interactive, productName);
+            return new(Certainty.Product, product.Name, product.Arguments, product.Interactive, productName ?? product.Name);
 
         if (Engines.FirstOrDefault(e =>
                 (e.Section is not null && sections.Contains(e.Section))

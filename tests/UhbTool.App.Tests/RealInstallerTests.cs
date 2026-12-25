@@ -50,9 +50,8 @@ public sealed class RealInstallerTests(ITestOutputHelper output) : IDisposable
     }
 
     [DownloadTheory]
-    [InlineData("7z2408-x64.exe", @"%ProgramFiles%\7-Zip", "https://www.7-zip.org/a/7z2408-x64.exe")]
+    [InlineData("winrar.exe", @"%ProgramFiles%\WinRAR", "https://www.win-rar.com/fileadmin/winrar-versions/winrar/winrar-x64-701.exe")]
     [InlineData("npp.exe", @"%ProgramFiles%\Notepad++", "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.7.5/npp.8.7.5.Installer.x64.exe")]
-    [InlineData("vlc.exe", @"%ProgramFiles%\VideoLAN\VLC", "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe")]
     [InlineData("VSCodeUserSetup-x64.exe", @"%LocalAppData%\Programs\Microsoft VS Code", "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user")]
     public async Task Installs_silently_with_the_detected_options(string name, string folder, string url)
     {

@@ -24,6 +24,10 @@ A portable Windows app that prepares University of Hafr Al Batin devices. It ins
 | `data\settings.json` | اللغة وبصمة كلمة المرور |
 | `data\reports` | تقارير الأجهزة |
 
+**إضافة برنامج:** افتح «إدارة البرامج»، واختر ملف التثبيت، فتتعرف الأداة على نوعه وتعبّئ خيارات التثبيت الصامت. زر «جرّب التثبيت» يثبّته فعليًا على جهازك للتأكد، ويعبّئ مسار التحقق.
+
+![إدارة البرامج](docs/screenshots/ar-editor.png)
+
 **تجربة بلا مخاطر:** شغّل الأداة بالخيار `--demo`، فتحاكي كل شيء دون تغيير الجهاز.
 
 **نسيت كلمة مرور الأداة؟** احذف `data\settings.json` وعيّن كلمة جديدة. هي تمنع التعديل بالخطأ، ولا تحمي ممن يستطيع تعديل ملفات الفلاش.
@@ -43,5 +47,7 @@ dotnet publish src/UhbTool.App -c Release -o dist
 | `src/UhbTool.Core` | Catalogue, run engine, disk planning, reports, all text |
 | `src/UhbTool.App` | WPF interface and Windows actions |
 | `tests` | Core tests, and Windows tests that run in CI |
+
+Installer types and known products are listed at the top of `src/UhbTool.Core/InstallerDetector.cs`. To check them against real downloads, run the Build workflow by hand or put `[installers]` in a commit message.
 
 To add a language string, edit `src/UhbTool.Core/Text.cs`. The default programs are in `src/UhbTool.Core/default-catalog.json`.
