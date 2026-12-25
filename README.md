@@ -1,11 +1,47 @@
 # UHB Maintenance Tool
 
-A PowerShell GUI that automates preparing university devices (staff, lab and laptop): silent software installation by group, verification, an admin account and system settings.
+أداة محمولة لتجهيز أجهزة جامعة حفر الباطن (الموظفين، اللابتوبات، المعامل): تثبّت البرامج، وتضبط النظام، وتتحقق من النتيجة، وتحفظ تقريرًا لكل جهاز. تعمل بالعربية والإنجليزية، من الفلاش مباشرة وبدون تثبيت.
 
-## Run
-Run `launch.bat` (administrator rights are requested automatically).
+A portable Windows app that prepares University of Hafr Al Batin devices. It installs software by group, applies settings, verifies the result and saves a report per device. Arabic and English.
 
-## Not included
-- **Installers:** put them in `data/setupFiles/` with the file names listed in the tool.
-- **Boot logo:** download [HackBGRT](https://github.com/Metabolix/HackBGRT) into `data/bootLogo/`.
-- **Tool password file:** created on first use. Change the default password right away.
+![مراجعة المهام قبل البدء](docs/screenshots/ar-review.png)
+
+| أثناء التنفيذ | النتيجة |
+|---|---|
+| ![](docs/screenshots/ar-running.png) | ![](docs/screenshots/ar-done.png) |
+
+## الاستخدام
+
+1. نزّل `UHB-Maintenance-Tool` من آخر تشغيل ناجح في صفحة **Actions**، وفك الضغط على الفلاش.
+2. انسخ ملفات التثبيت إلى `data\setupFiles` بأسمائها السابقة نفسها. الأداة تعرض اسم أي ملف ناقص.
+3. شغّل `UHB Maintenance Tool.exe`، واختر المجموعة، وحدد المهام، ثم ابدأ.
+
+| المجلد | محتواه |
+|---|---|
+| `data\setupFiles` | ملفات التثبيت |
+| `data\bootLogo` | محتويات [HackBGRT](https://github.com/Metabolix/HackBGRT)، لشعار الإقلاع فقط |
+| `data\catalog.json` | البرامج والمجموعات، ويُنشأ عند أول حفظ من «إدارة البرامج» |
+| `data\settings.json` | اللغة وبصمة كلمة المرور |
+| `data\reports` | تقارير الأجهزة |
+
+**تجربة بلا مخاطر:** شغّل الأداة بالخيار `--demo`، فتحاكي كل شيء دون تغيير الجهاز.
+
+**نسيت كلمة مرور الأداة؟** احذف `data\settings.json` وعيّن كلمة جديدة. هي تمنع التعديل بالخطأ، ولا تحمي ممن يستطيع تعديل ملفات الفلاش.
+
+## Development
+
+Requires the .NET 10 SDK. Core logic builds and tests on any system; the app runs on Windows 10/11 x64.
+
+```
+dotnet test tests/UhbTool.Core.Tests
+dotnet run --project src/UhbTool.App -- --demo
+dotnet publish src/UhbTool.App -c Release -o dist
+```
+
+| Path | Purpose |
+|---|---|
+| `src/UhbTool.Core` | Catalogue, run engine, disk planning, reports, all text |
+| `src/UhbTool.App` | WPF interface and Windows actions |
+| `tests` | Core tests, and Windows tests that run in CI |
+
+To add a language string, edit `src/UhbTool.Core/Text.cs`. The default programs are in `src/UhbTool.Core/default-catalog.json`.

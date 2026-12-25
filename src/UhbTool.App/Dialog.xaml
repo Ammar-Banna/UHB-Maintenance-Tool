@@ -1,0 +1,23 @@
+<Window x:Class="UhbTool.App.Dialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:UhbTool.App"
+        Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource Plex}" FontSize="15" Foreground="{StaticResource Ink}" Background="White"
+        FlowDirection="{Binding Flow, Source={x:Static app:Loc.Instance}}">
+  <Border Padding="28,22,28,24"><StackPanel>
+    <TextBlock x:Name="Heading" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource Maroon}" TextWrapping="Wrap" />
+    <TextBlock x:Name="Body" Margin="0,8,0,0" TextWrapping="Wrap" />
+    <TextBlock x:Name="Strong" Margin="0,14,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed" />
+    <StackPanel x:Name="Fields" Visibility="Collapsed">
+      <Label Content="{app:T password.field}" Target="{Binding ElementName=First}" Padding="0" Margin="0,16,0,4" />
+      <PasswordBox x:Name="First" />
+      <StackPanel x:Name="RepeatFields">
+        <Label Content="{app:T password.repeat}" Target="{Binding ElementName=Second}" Padding="0" Margin="0,12,0,4" />
+        <PasswordBox x:Name="Second" />
+      </StackPanel>
+      <TextBlock x:Name="Problem" Foreground="{StaticResource Bad}" Margin="0,8,0,0" TextWrapping="Wrap" />
+    </StackPanel>
+    <WrapPanel x:Name="Buttons" HorizontalAlignment="Right" Margin="0,20,0,0" />
+  </StackPanel></Border>
+</Window>

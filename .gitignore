@@ -1,5 +1,7 @@
-data/password.txt
-data/setupFiles/*
-!data/setupFiles/.gitkeep
-data/bootLogo/
-desktop.ini
+bin/
+obj/
+.vs/
+*.user
+# The portable folder's own data: installers, password hash and reports stay off GitHub
+/dist/
+/data/
