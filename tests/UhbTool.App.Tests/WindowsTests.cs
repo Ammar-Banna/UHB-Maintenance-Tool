@@ -54,7 +54,11 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
     {
         Assert.True(_host.IsPresent(@"%SystemRoot%\System32"));
         Assert.False(_host.IsPresent("appx:NoSuchApp12345"));
+        Assert.True(_host.IsPresent(@"%SystemRoot%\Sys*32\cmd.exe"));
     }
+
+    [Fact]
+    public void The_same_account_is_not_reported_as_another_user() => Assert.Null(Desktop.OtherSignedInUser());
 
     [Fact]
     public void PowerShell_errors_carry_their_message()

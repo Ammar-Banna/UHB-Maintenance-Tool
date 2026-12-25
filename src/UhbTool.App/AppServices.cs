@@ -18,6 +18,8 @@ public sealed class AppServices
     public TaskInspector Inspector { get; }
     public RunEngine Engine { get; }
     public string SetupFolder { get; }
+    /// <summary>Who is signed in, when the tool runs as someone else.</summary>
+    public string? OtherUser { get; }
     public string ReportsFolder { get; }
 
     public Catalog Catalog
@@ -63,6 +65,7 @@ public sealed class AppServices
                 ["boot-logo"] = new BootLogoAction(host, Path.Combine(data, "bootLogo")),
             };
         }
+        OtherUser = demo ? null : Desktop.OtherSignedInUser();
         Inspector = new(host, actions, SetupFolder);
         Engine = new(host, actions, Inspector);
     }

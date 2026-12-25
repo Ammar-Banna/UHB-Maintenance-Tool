@@ -100,6 +100,7 @@ public sealed class MainViewModel(AppServices services) : Observable
     public bool CanStart => Phase == Phase.Review && Selected.Count > 0;
     public bool CanStop => InRun && _control is { StopAfterCurrent: false } or { Abort.IsCancellationRequested: false };
     public bool HasReport => ReportPath is not null;
+    public bool CanRestart => InDone && _report!.RestartNeeded;
     public bool HasFailures => InDone && Failed.Count > 0;
     public double Progress => _total == 0 ? 0 : (double)_finished / _total;
     public ProgramDef? Current => _current?.Program;
@@ -126,6 +127,8 @@ public sealed class MainViewModel(AppServices services) : Observable
             var lines = new List<string>();
             if (_notice is not null) lines.Add(Loc.Get(_notice));
             if (InDone && _report!.RestartNeeded) lines.Add(Loc.Get("report.restart"));
+            if (!InDone && _services.OtherUser is { } other && _rows.Where(r => r.Program.PerUser).Select(r => r.Name).ToList() is { Count: > 0 } affected)
+                lines.Add(Loc.Get("account.other", Environment.UserName, other, string.Join(Loc.Instance.Language == "ar" ? "، " : ", ", affected)));
             if (_services.IsDemo) lines.Add(Loc.Get("app.demo"));
             return string.Join("\n", lines);
         }
@@ -171,7 +174,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         ChangedAll();
     }
 
-    /// <summary>Reads the state of every task in the group. Only the latest check may update the screen.</summary>
+    /// <summary>Reads the state of every task in the group, then selects <paramref name="select"/>, or everything ready that is not sensitive. Only the latest check may update the screen.</summary>
     public async Task CheckAsync(IReadOnlySet<string>? select = null)
     {
         if (_group is null) return;
@@ -191,7 +194,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         if (id != _checkId) return;
 
         Phase = Phase.Review;
-        foreach (var row in rows) { row.Selected = select?.Contains(row.Program.Id) ?? false; row.ChangedAll(); }
+        foreach (var row in rows) { row.Selected = select?.Contains(row.Program.Id) ?? !row.Program.Sensitive; row.ChangedAll(); }
         ChangedAll();
         await diskCheck;
         if (id == _checkId && InReview) ChangedAll();

@@ -19,7 +19,7 @@ public sealed class WindowsHost : IHost
             using var packages = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages");
             return packages?.GetSubKeyNames().Any(n => n.Contains(verifyPath[5..], StringComparison.OrdinalIgnoreCase)) ?? false;
         }
-        return Path.Exists(Environment.ExpandEnvironmentVariables(verifyPath));
+        return PathProbe.Exists(Environment.ExpandEnvironmentVariables(verifyPath));
     }
 
     public async Task<int> RunAsync(Command command, CancellationToken cancel)

@@ -57,6 +57,15 @@ public static class Text
         ["done.reportFailed"] = ("تعذّر حفظ التقرير: {0}", "The report could not be saved: {0}"),
         ["done.openFailed"] = ("تعذّر فتح الملف: {0}", "The file could not be opened: {0}"),
 
+        ["restart.button"] = ("إعادة تشغيل الجهاز", "Restart device"),
+        ["restart.title"] = ("إعادة تشغيل الجهاز الآن؟", "Restart the device now?"),
+        ["restart.body"] = ("ستُغلق كل البرامج المفتوحة. احفظ عملك أولًا. تقرير التجهيز محفوظ.", "All open programs will close. Save your work first. The setup report is already saved."),
+        ["restart.confirm"] = ("أعد التشغيل", "Restart"),
+        ["restart.failed"] = ("تعذّرت إعادة التشغيل: {0}. أعد التشغيل من قائمة ابدأ.", "The device could not be restarted: {0}. Restart it from the Start menu."),
+        ["restart.demo"] = ("في وضع التجربة لا يُعاد تشغيل الجهاز.", "Demo mode does not restart the device."),
+        ["account.other"] = ("تعمل الأداة بحساب {0}، والجهاز مفتوح بحساب {1}. هذه المهام ستُطبَّق على {0} فقط: {2}. لتصل إلى {1}، شغّل الأداة من حسابه بعد منحه صلاحية المشرف مؤقتًا.",
+            "The tool is running as {0}, but {1} is signed in. These tasks will apply only to {0}: {2}. To reach {1}, run the tool from that account after making it an administrator for now."),
+
         // Task states
         ["state.checking"] = ("جارٍ الفحص", "Checking"),
         ["state.ready"] = ("جاهزة", "Ready"),

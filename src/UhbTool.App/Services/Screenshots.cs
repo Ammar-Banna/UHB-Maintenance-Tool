@@ -19,7 +19,6 @@ public static class Screenshots
             window.Model.Redraw();
             window.Model.Group = window.Model.Groups[language == "ar" ? 0 : 2];
             await Until(() => window.Model.Phase == Phase.Review);
-            window.Model.ToggleAll();
             await Save(window, "review");
 
             var run = window.Model.RunAsync(window.Model.Selected, new() { AdminPassword = "demo only" });

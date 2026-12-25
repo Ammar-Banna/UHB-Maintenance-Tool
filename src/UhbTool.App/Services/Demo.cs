@@ -6,7 +6,7 @@ namespace UhbTool.App.Services;
 /// <summary>Pretends to install. Touches nothing on the device.</summary>
 public sealed class DemoHost : IHost
 {
-    private readonly HashSet<string> _present = [@"%ProgramFiles%\Google\Chrome", @"%ProgramFiles%\WinRAR"];
+    private readonly HashSet<string> _present = [@"%ProgramFiles%\Google\Chrome\Application\chrome.exe", @"%ProgramFiles%\WinRAR\WinRAR.exe"];
     public TimeSpan Pace { get; set; } = TimeSpan.FromSeconds(1.5);
 
     public bool FileExists(string path) => !path.EndsWith("webexapp.msi", StringComparison.OrdinalIgnoreCase);
@@ -20,7 +20,7 @@ public sealed class DemoHost : IHost
         if (program is null) return 0;
         if (program.Id is "itunes" or "mysql") return 1603;
         _present.UnionWith(program.Verify);
-        return 0;
+        return program.Id is "anyconnect" or "sql-server" ? 3010 : 0;
     }
 
     public async Task ExtractZipAsync(string zip, string destination, CancellationToken cancel)

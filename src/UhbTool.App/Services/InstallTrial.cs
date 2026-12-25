@@ -7,7 +7,7 @@ using UhbTool.Core;
 namespace UhbTool.App.Services;
 
 /// <param name="Window">Title of a window that appeared, if any: a sign that the options are not silent.</param>
-/// <param name="InstallPath">Where the new program was installed, as registered in Windows.</param>
+/// <param name="InstallPath">The new program's own file as registered in Windows, or its folder when no file is named.</param>
 public sealed record TrialResult(int ExitCode = 0, string? Window = null, string? InstallPath = null, bool Stopped = false, string? Error = null);
 
 /// <summary>Installs a program once and watches what happens.</summary>
@@ -65,7 +65,7 @@ public sealed class InstallTrial(Command command, bool demo)
         return null;
     }
 
-    /// <summary>Uninstall entries by registry key, with the folder each one names.</summary>
+    /// <summary>Uninstall entries by registry key, with the program file or folder each one names.</summary>
     private static Dictionary<string, string?> InstalledPrograms()
     {
         var found = new Dictionary<string, string?>();
@@ -77,21 +77,27 @@ public sealed class InstallTrial(Command command, bool demo)
             {
                 using var entry = list!.OpenSubKey(name);
                 if (entry?.GetValue("DisplayName") is not string || entry.GetValue("SystemComponent") is 1) continue;
-                found[$"{hive}{view}{name}"] = Folder(entry);
+                found[$"{hive}{view}{name}"] = Location(entry);
             }
         }
         return found;
     }
 
-    private static string? Folder(RegistryKey entry)
+    private static string? Location(RegistryKey entry)
     {
+        // The icon is normally the program itself; a file proves more than a folder.
+        var icon = Clean(entry.GetValue("DisplayIcon"));
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        if (icon.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(icon) && !icon.StartsWith(windows, StringComparison.OrdinalIgnoreCase)
+            && !icon.Contains("Package Cache", StringComparison.OrdinalIgnoreCase) && !Path.GetFileName(icon).StartsWith("unins", StringComparison.OrdinalIgnoreCase)) return icon;
+
         var folder = Clean(entry.GetValue("InstallLocation"));
         if (Directory.Exists(folder)) return folder;
         foreach (var value in new[] { "DisplayIcon", "UninstallString" })
         {
             var file = Clean(entry.GetValue(value));
             // An .msi keeps its icon in the Windows folder, which says nothing about the program.
-            if (File.Exists(file) && Path.GetDirectoryName(file) is { } parent && !parent.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase)) return parent;
+            if (File.Exists(file) && Path.GetDirectoryName(file) is { } parent && !parent.StartsWith(windows, StringComparison.OrdinalIgnoreCase)) return parent;
         }
         return null;
 

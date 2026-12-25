@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace UhbTool.Core;
 
 /// <summary>One installer to run. A program may need several, e.g. an English and an Arabic package.</summary>
@@ -24,13 +26,18 @@ public sealed record ProgramDef
     /// <summary>Name of a built-in action. When set, <see cref="Steps"/> is not used.</summary>
     public string? Action { get; init; }
     public List<InstallStep> Steps { get; init; } = [];
-    /// <summary>Paths that prove the program is installed; any one is enough. "appx:Name" checks a Store app.</summary>
+    /// <summary>Paths that prove the program is installed; any one is enough. "*" stands for part of a name, "appx:Name" checks a Store app.</summary>
     public List<string> Verify { get; init; } = [];
     /// <summary>The technician must complete something on screen.</summary>
     public bool Interactive { get; init; }
     /// <summary>Never included in "select all".</summary>
     public bool Sensitive { get; init; }
     public int TimeoutMinutes { get; init; } = 60;
+
+    /// <summary>Affects only the account that runs the tool, not everyone on the device.</summary>
+    [JsonIgnore]
+    public bool PerUser => Action is "system-settings" or "desktop"
+        || Verify.Any(v => new[] { "appx:", "%AppData%", "%LocalAppData%", "%UserProfile%" }.Any(p => v.StartsWith(p, StringComparison.OrdinalIgnoreCase)));
 
     public string DisplayName(string language) => language == "ar" && NameAr != "" ? NameAr : Name;
 }

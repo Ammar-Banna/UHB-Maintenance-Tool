@@ -43,7 +43,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\Adobe\\Acrobat 9.0\\Acrobat"
+        "%ProgramFiles(x86)%\\Adobe\\Acrobat 9.0\\Acrobat\\Acrobat.exe"
       ]
     },
     {
@@ -56,7 +56,8 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\Adobe\\Acrobat Reader DC"
+        "%ProgramFiles(x86)%\\Adobe\\Acrobat Reader DC\\Reader\\AcroRd32.exe",
+        "%ProgramFiles%\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe"
       ]
     },
     {
@@ -86,7 +87,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Azure Data Studio"
+        "%ProgramFiles%\\Azure Data Studio\\azuredatastudio.exe"
       ],
       "timeoutMinutes": 120
     },
@@ -100,7 +101,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\Dev-Cpp"
+        "%ProgramFiles(x86)%\\Dev-Cpp\\devcpp.exe"
       ]
     },
     {
@@ -113,7 +114,8 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\Dropbox"
+        "%ProgramFiles(x86)%\\Dropbox\\Client\\Dropbox.exe",
+        "%ProgramFiles%\\Dropbox\\Client\\Dropbox.exe"
       ]
     },
     {
@@ -153,7 +155,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Mozilla Firefox"
+        "%ProgramFiles%\\Mozilla Firefox\\firefox.exe"
       ]
     },
     {
@@ -166,7 +168,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\AccessData\\FTK Imager"
+        "%ProgramFiles%\\AccessData\\FTK Imager\\FTK Imager.exe"
       ]
     },
     {
@@ -179,7 +181,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Google\\Chrome"
+        "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"
       ]
     },
     {
@@ -192,7 +194,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Google\\Drive File Stream"
+        "%ProgramFiles%\\Google\\Drive File Stream\\*\\GoogleDriveFS.exe"
       ]
     },
     {
@@ -236,7 +238,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\Common Files\\Apple\\Internet Services"
+        "%ProgramFiles(x86)%\\Common Files\\Apple\\Internet Services\\iCloud.exe"
       ]
     },
     {
@@ -249,7 +251,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\iTunes"
+        "%ProgramFiles%\\iTunes\\iTunes.exe"
       ]
     },
     {
@@ -262,7 +264,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Java\\jdk-17"
+        "%ProgramFiles%\\Java\\jdk-17*\\bin\\java.exe"
       ]
     },
     {
@@ -275,7 +277,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\Java\\jre1.8.0_241"
+        "%ProgramFiles(x86)%\\Java\\jre1.8.0_241\\bin\\java.exe"
       ]
     },
     {
@@ -306,8 +308,8 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\MySQL",
-        "%ProgramFiles(x86)%\\MySQL"
+        "%ProgramFiles(x86)%\\MySQL\\MySQL Installer for Windows\\MySQLInstaller.exe",
+        "%ProgramFiles%\\MySQL\\MySQL Server*\\bin\\mysqld.exe"
       ]
     },
     {
@@ -320,7 +322,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Notepad++"
+        "%ProgramFiles%\\Notepad++\\notepad++.exe"
       ]
     },
     {
@@ -333,7 +335,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Cisco Packet Tracer 7.3.1"
+        "%ProgramFiles%\\Cisco Packet Tracer 7.3.1\\bin\\PacketTracer7.exe"
       ]
     },
     {
@@ -346,8 +348,8 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\JetBrains\\PyCharm Community Edition 2021.3.1",
-        "%ProgramFiles(x86)%\\JetBrains\\PyCharm Community Edition 2021.3.1"
+        "%ProgramFiles%\\JetBrains\\PyCharm Community Edition 2021.3.1\\bin\\pycharm64.exe",
+        "%ProgramFiles(x86)%\\JetBrains\\PyCharm Community Edition 2021.3.1\\bin\\pycharm64.exe"
       ]
     },
     {
@@ -360,7 +362,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Python39"
+        "%ProgramFiles%\\Python39\\python.exe"
       ]
     },
     {
@@ -373,7 +375,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\R"
+        "%ProgramFiles%\\R\\R-*\\bin\\R.exe"
       ]
     },
     {
@@ -386,8 +388,8 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\RStudio",
-        "%ProgramFiles(x86)%\\RStudio"
+        "%ProgramFiles%\\RStudio\\bin\\rstudio.exe",
+        "%ProgramFiles%\\RStudio\\rstudio.exe"
       ]
     },
     {
@@ -400,7 +402,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles(x86)%\\IBM\\SPSS\\Statistics\\20"
+        "%ProgramFiles(x86)%\\IBM\\SPSS\\Statistics\\20\\stats.exe"
       ]
     },
     {
@@ -413,7 +415,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Microsoft SQL Server"
+        "%ProgramFiles%\\Microsoft SQL Server\\MSSQL*\\MSSQL\\Binn\\sqlservr.exe"
       ],
       "timeoutMinutes": 180
     },
@@ -427,7 +429,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Tableau"
+        "%ProgramFiles%\\Tableau\\Tableau Public*\\bin\\tabpublic.exe"
       ]
     },
     {
@@ -467,7 +469,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Oracle\\VirtualBox"
+        "%ProgramFiles%\\Oracle\\VirtualBox\\VirtualBox.exe"
       ]
     },
     {
@@ -480,7 +482,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\VisualParadigm"
+        "%ProgramFiles%\\VisualParadigm\\bin\\Visual Paradigm.exe"
       ]
     },
     {
@@ -493,8 +495,8 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Microsoft Visual Studio\\2022\\Community",
-        "%ProgramFiles(x86)%\\Microsoft Visual Studio\\2019\\Community"
+        "%ProgramFiles%\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\devenv.exe",
+        "%ProgramFiles(x86)%\\Microsoft Visual Studio\\2019\\Community\\Common7\\IDE\\devenv.exe"
       ],
       "timeoutMinutes": 240
     },
@@ -508,7 +510,7 @@
         }
       ],
       "verify": [
-        "%LocalAppData%\\Programs\\Microsoft VS Code"
+        "%LocalAppData%\\Programs\\Microsoft VS Code\\Code.exe"
       ]
     },
     {
@@ -535,7 +537,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Weka-3-8-6"
+        "%ProgramFiles%\\Weka-3-8-6\\weka.jar"
       ]
     },
     {
@@ -560,7 +562,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\WinRAR"
+        "%ProgramFiles%\\WinRAR\\WinRAR.exe"
       ]
     },
     {
@@ -573,7 +575,7 @@
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Wireshark"
+        "%ProgramFiles%\\Wireshark\\Wireshark.exe"
       ]
     },
     {
@@ -586,7 +588,8 @@
         }
       ],
       "verify": [
-        "%AppData%\\Zoom\\bin"
+        "%AppData%\\Zoom\\bin\\Zoom.exe",
+        "%ProgramFiles%\\Zoom\\bin\\Zoom.exe"
       ]
     }
   ],
