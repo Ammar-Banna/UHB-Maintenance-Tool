@@ -21,6 +21,9 @@ public sealed class AppServices
     /// <summary>Who is signed in, when the tool runs as someone else.</summary>
     public string? OtherUser { get; }
     public string ReportsFolder { get; }
+    public DeviceLog Log { get; }
+    /// <summary>Read in the background at start, because it takes a few seconds.</summary>
+    private readonly Task<DeviceInfo> _device;
 
     public Catalog Catalog
     {
@@ -33,6 +36,8 @@ public sealed class AppServices
         var data = demo ? Directory.CreateTempSubdirectory("uhb-demo-").FullName : Path.Combine(AppContext.BaseDirectory, "data");
         SetupFolder = Path.Combine(data, "setupFiles");
         ReportsFolder = Path.Combine(data, "reports");
+        Log = new(Path.Combine(data, "devices.jsonl"), Path.Combine(data, "devices.xlsx"));
+        _device = demo ? Task.FromResult(new DeviceInfo("DEMO-PC", "DEMO-0001", "Demo Laptop 14")) : Task.Run(DeviceReader.Read);
         Store = new(Path.Combine(data, "catalog.json"));
         SettingsStore = new(Path.Combine(data, "settings.json"));
         Settings = SettingsStore.Load();
@@ -84,6 +89,27 @@ public sealed class AppServices
     {
         try { return SetupFiles.NotAdded(SetupFolder, used ?? Catalog.Programs.SelectMany(p => p.Steps).Select(s => s.File)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>A device whose Windows does not answer is known by its name; that must not hold back the results.</summary>
+    public async Task<DeviceInfo> DeviceAsync() =>
+        await Task.WhenAny(_device, Task.Delay(TimeSpan.FromSeconds(10))) == _device ? await _device : new(Environment.MachineName);
+
+    /// <summary>Adds a finished run to the device log. Returns what went wrong, or null.</summary>
+    public Msg? Record(Report report, DeviceInfo device, GroupDef group)
+    {
+        try
+        {
+            Log.Add(new()
+            {
+                Device = device.Name, Serial = device.Serial, Model = device.Model, Group = group.Name, GroupAr = group.NameAr, Technician = report.Technician,
+                Finished = report.Finished, Minutes = report.Results.Sum(r => r.Duration.TotalMinutes), Report = report.FileName,
+                Tasks = report.Results.Select(r => new LoggedTask(r.Program.Id, r.Program.Name, r.Program.NameAr, r.Outcome)).ToList(),
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new("log.failed", e.Message); }
+        try { Log.SaveWorkbook(Settings.Language); return null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new("log.workbookFailed"); }
     }
 
     /// <summary>Remembers where programs without a verification path were found, so the next device can check them.</summary>
