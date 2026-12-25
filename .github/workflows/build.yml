@@ -1,0 +1,48 @@
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test the core
+        run: dotnet test tests/UhbTool.Core.Tests
+      - name: Test on Windows
+        run: dotnet test tests/UhbTool.App.Tests
+        env:
+          UHB_DEVICE_TESTS: "1" # the runner is thrown away afterwards
+      - name: Publish the portable folder
+        shell: pwsh
+        run: |
+          dotnet publish src/UhbTool.App -c Release -o dist
+          New-Item -ItemType Directory dist/data/setupFiles, dist/data/bootLogo | Out-Null
+          Set-Content dist/data/setupFiles/put-installers-here.txt "Copy the installers into this folder."
+          Set-Content dist/data/bootLogo/put-HackBGRT-here.txt "Extract HackBGRT into this folder, so that setup.exe is directly inside it."
+          Copy-Item src/UhbTool.App/Assets/IBMPlexSansArabic-LICENSE.txt dist/data/
+      - name: Walk through the demo and take screenshots
+        shell: pwsh
+        run: |
+          $p = Start-Process "dist/UHB Maintenance Tool.exe" -ArgumentList '--screenshots', "$PWD/screenshots" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "The demo did not finish" }
+          if ((Get-ChildItem screenshots/*.png).Count -ne 10) {
+            Get-WinEvent -LogName Application -MaxEvents 5 | Format-List Message
+            throw "Screenshots are missing (exit code $($p.ExitCode))"
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UHB-Maintenance-Tool
+          path: dist

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="default-catalog.json" LogicalName="default-catalog.json" />
+  </ItemGroup>
+</Project>
