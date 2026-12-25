@@ -19,7 +19,8 @@ public partial class Dialog : Window
         for (var i = 0; i < buttons.Length; i++)
         {
             var index = i;
-            var button = new Button { Content = buttons[i], Margin = new(10, 0, 0, 0), IsDefault = i == 0, IsCancel = i > 0 && i == buttons.Length - 1 };
+            var button = new Button { Content = buttons[i], Margin = new(10, 0, 0, 0), IsDefault = i == 0 && strong is null, // Enter must not split a disk
+                IsCancel = i > 0 && i == buttons.Length - 1 };
             if (i == 0) button.Style = (Style)FindResource("Primary");
             button.Click += (_, _) => Press(index);
             Buttons.Children.Insert(0, button);

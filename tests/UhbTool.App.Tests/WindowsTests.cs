@@ -81,6 +81,32 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
     }
 
     [DeviceFact]
+    public void Splits_a_virtual_disk_and_keeps_its_files()
+    {
+        var image = Path.Combine(_dir, "disk.vhdx");
+        var script = Path.Combine(_dir, "diskpart.txt");
+        File.WriteAllText(script, $"create vdisk file=\"{image}\" maximum=3000 type=expandable\nattach vdisk\nconvert gpt\ncreate partition primary\nformat fs=ntfs quick label=Test\nassign letter=T\n", new System.Text.UnicodeEncoding());
+        output.WriteLine(WindowsHost.PowerShell($"diskpart /s '{script}' | Out-String"));
+        try
+        {
+            File.WriteAllText(@"T:\important.txt", "ملف مهم");
+            var info = WindowsHost.PowerShell("$p = Get-Partition -DriveLetter T; \"$($p.DiskNumber) $($p.Size)\"").Split(' ');
+            var (disk, size) = (int.Parse(info[0]), long.Parse(info[1]));
+
+            var letter = ShrinkDiskAction.Split(disk, 'T', size, size - (1L << 30));
+
+            Assert.Equal("BackupDrive", new DriveInfo(letter).VolumeLabel);
+            Assert.InRange(new DriveInfo(letter).TotalSize, 900L << 20, 1100L << 20);
+            Assert.Equal("ملف مهم", File.ReadAllText(@"T:\important.txt"));
+        }
+        finally
+        {
+            File.WriteAllText(script, $"select vdisk file=\"{image}\"\ndetach vdisk\n", new System.Text.UnicodeEncoding());
+            WindowsHost.PowerShell($"diskpart /s '{script}' | Out-String");
+        }
+    }
+
+    [DeviceFact]
     public async Task Creates_the_admin_account_once()
     {
         var action = new AdminUserAction();

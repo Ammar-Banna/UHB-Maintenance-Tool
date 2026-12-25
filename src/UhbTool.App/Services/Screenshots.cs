@@ -26,6 +26,7 @@ public static class Screenshots
             await Until(() => window.Model.Progress > 0.6);
             await Save(window, "running");
             await run;
+            window.Scroller.ScrollToTop();
             await Save(window, "done");
 
             var editor = new Editor(services);

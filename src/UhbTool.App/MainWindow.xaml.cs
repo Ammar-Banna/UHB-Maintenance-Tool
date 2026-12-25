@@ -52,13 +52,19 @@ public partial class MainWindow : Window
     }
 
     private void Select_Click(object sender, RoutedEventArgs e) => Model.ToggleAll();
-    private async void Refresh_Click(object sender, RoutedEventArgs e) => await Model.CheckAsync();
+    private async void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        _services.RefreshDisk();
+        await Model.CheckAsync();
+    }
+
     private async void Back_Click(object sender, RoutedEventArgs e) => await Model.CheckAsync();
     private async void Start_Click(object sender, RoutedEventArgs e) => await StartAsync(Model.Selected);
 
     private async void Retry_Click(object sender, RoutedEventArgs e)
     {
         // Check again first: a file may have been added since, and disk sizes must be fresh.
+        _services.RefreshDisk();
         await Model.CheckAsync(Model.Failed.Select(p => p.Id).ToHashSet());
         if (Model.CanStart) await StartAsync(Model.Selected);
     }
@@ -100,6 +106,7 @@ public partial class MainWindow : Window
         }
 
         await Model.RunAsync(programs, new() { AdminPassword = password, DiskPlan = plan });
+        Scroller.ScrollToTop();
     }
 
     private void Stop_Click(object sender, RoutedEventArgs e) => AskToStop();

@@ -39,7 +39,7 @@ public sealed class TaskRow(ProgramDef program, MainViewModel owner) : Observabl
     public bool Selected { get => _selected; set { if (Set(ref _selected, value && IsReady)) owner.SelectionChanged(); } }
 
     public string Status => Reviewing
-        ? Inspection is null ? "" : Loc.Get(Inspection.Detail)
+        ? Inspection is null ? Loc.Get("state.checking") : Loc.Get(Inspection.Detail)
         : Result is not null
             ? Result.Outcome == Outcome.Failed && !owner.InDone ? $"{Loc.Get("outcome.Failed")}: {Loc.Get(Result.Detail)}" : Loc.Get(Result.Detail)
             : Loc.Get(Activity ?? new("run.waiting"));
@@ -183,21 +183,28 @@ public sealed class MainViewModel(AppServices services) : Observable
         BuildSections();
         ChangedAll();
 
-        var states = await Task.Run(() =>
-        {
-            _services.RefreshDisk();
-            return rows.Select(r =>
-            {
-                try { return _services.Inspector.Inspect(r.Program); }
-                catch (Exception e) { return new Inspection(TaskState.Blocked, new("result.error", e.Message)); }
-            }).ToList();
-        });
+        // Reading the disk can take half a minute, so the other tasks do not wait for it.
+        var disk = rows.Where(r => r.Program.Action == "shrink-disk").ToList();
+        await Task.WhenAll(rows.Except(disk).Select(InspectAsync));
+        var diskCheck = Task.WhenAll(disk.Select(InspectAsync));
+        if (select is not null) await diskCheck; // a retry needs the full picture
         if (id != _checkId) return;
 
-        for (var i = 0; i < rows.Count; i++) rows[i].Inspection = states[i];
         Phase = Phase.Review;
         foreach (var row in rows) { row.Selected = select?.Contains(row.Program.Id) ?? false; row.ChangedAll(); }
         ChangedAll();
+        await diskCheck;
+        if (id == _checkId && InReview) ChangedAll();
+
+        async Task InspectAsync(TaskRow row)
+        {
+            row.Inspection = await Task.Run(() =>
+            {
+                try { return _services.Inspector.Inspect(row.Program); }
+                catch (Exception e) { return new Inspection(TaskState.Blocked, new("result.error", e.Message)); }
+            });
+            row.ChangedAll();
+        }
     }
 
     private void BuildSections()

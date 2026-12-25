@@ -122,11 +122,17 @@ public sealed class ShrinkDiskAction : IBuiltInAction
 
     private Raw? _raw;
     private string? _error;
+    private readonly Lock _reading = new();
 
     /// <summary>Forgets the sizes read earlier; reading them is slow, so they are kept between checks.</summary>
     public void Refresh() => (_raw, _error) = (null, null);
 
     private Raw? Read()
+    {
+        lock (_reading) return ReadOnce();
+    }
+
+    private Raw? ReadOnce()
     {
         if (_raw is not null || _error is not null) return _raw;
         try
@@ -169,21 +175,7 @@ public sealed class ShrinkDiskAction : IBuiltInAction
         if (plan != agreed) return new ActionResult(false, new("disk.changed"));
         try
         {
-            var letter = WindowsHost.PowerShell($$"""
-                Resize-Partition -DriveLetter C -Size {{plan.NewSystemSize}}
-                $new = $null
-                try {
-                  $new = New-Partition -DiskNumber {{_raw!.Number}} -UseMaximumSize
-                  $new | Format-Volume -FileSystem NTFS -NewFileSystemLabel 'BackupDrive' -Confirm:$false | Out-Null
-                  $new | Add-PartitionAccessPath -AssignDriveLetter
-                  (Get-Partition -DiskNumber $new.DiskNumber -PartitionNumber $new.PartitionNumber).DriveLetter
-                } catch {
-                  $reason = $_
-                  if ($new) { $new | Remove-Partition -Confirm:$false }
-                  Resize-Partition -DriveLetter C -Size {{plan.CurrentSystemSize}}
-                  throw $reason
-                }
-                """);
+            var letter = Split(_raw!.Number, 'C', plan.CurrentSystemSize, plan.NewSystemSize);
             return new ActionResult(true, new("disk.done", letter, DiskPlan.Gb(plan.BackupSize)));
         }
         catch (InvalidOperationException e)
@@ -195,6 +187,23 @@ public sealed class ShrinkDiskAction : IBuiltInAction
             Refresh();
         }
     }, CancellationToken.None);
+
+    /// <summary>Shrinks a partition and formats the freed space. On failure the original size is restored.</summary>
+    public static string Split(int disk, char letter, long currentSize, long newSize) => WindowsHost.PowerShell($$"""
+        Resize-Partition -DriveLetter {{letter}} -Size {{newSize}}
+        $new = $null
+        try {
+          $new = New-Partition -DiskNumber {{disk}} -UseMaximumSize
+          $new | Format-Volume -FileSystem NTFS -NewFileSystemLabel 'BackupDrive' -Confirm:$false | Out-Null
+          $new | Add-PartitionAccessPath -AssignDriveLetter
+          (Get-Partition -DiskNumber {{disk}} -PartitionNumber $new.PartitionNumber).DriveLetter
+        } catch {
+          $reason = $_
+          if ($new) { $new | Remove-Partition -Confirm:$false }
+          Resize-Partition -DriveLetter {{letter}} -Size {{currentSize}}
+          throw $reason
+        }
+        """);
 }
 
 /// <summary>Prepares the university logo at this screen's size and opens the HackBGRT setup.</summary>

@@ -58,6 +58,7 @@ public static class Text
         ["done.openFailed"] = ("تعذّر فتح الملف: {0}", "The file could not be opened: {0}"),
 
         // Task states
+        ["state.checking"] = ("جارٍ الفحص", "Checking"),
         ["state.ready"] = ("جاهزة", "Ready"),
         ["state.done"] = ("منجزة مسبقًا", "Already done"),
         ["state.installed"] = ("مثبّت مسبقًا", "Already installed"),
@@ -112,7 +113,7 @@ public static class Text
         ["disk.body"] = ("سيُصغَّر القسم C ويُنشأ قسم جديد. ملفاتك تبقى مكانها، لكن خذ نسخة احتياطية من أي شيء مهم أولًا.", "Drive C will shrink and a new partition will be created. Files stay in place, but back up anything important first."),
         ["disk.sizes"] = ("القسم C: من {0} إلى {1} جيجابايت\nBackupDrive: ‏{2} جيجابايت", "Drive C: from {0} to {1} GB\nBackupDrive: {2} GB"),
         ["disk.confirm"] = ("قسّم القرص", "Split the disk"),
-        ["disk.skip"] = ("تابع بدون التقسيم", "Continue without splitting"),
+        ["disk.skip"] = ("تابع بدون التقسيم", "Skip splitting"),
         ["admin.title"] = ("كلمة مرور الحساب Admin", "Password for the Admin account"),
         ["admin.body"] = ("سيُنشأ حساب محلي بصلاحية مشرف. لا تُحفظ كلمة المرور في الأداة.", "A local administrator account will be created. The tool does not store this password."),
         ["login.title"] = ("إدارة البرامج", "Manage programs"),
