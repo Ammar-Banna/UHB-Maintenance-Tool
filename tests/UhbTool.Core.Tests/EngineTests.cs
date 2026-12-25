@@ -54,7 +54,7 @@ public class EngineTests
     {
         InstallStep s = new() { Arguments = "/qn" };
         Assert.Equal("/i \"/a b/x.msi\" /qn", CommandBuilder.Build(s, "/a b/x.msi").Arguments);
-        Assert.Equal(new Command("/a b/x.EXE", "/qn", "/a b"), CommandBuilder.Build(s, "/a b/x.EXE"));
+        Assert.Equal(new Command("/a b/x.EXE", "/qn", Path.GetDirectoryName("/a b/x.EXE")), CommandBuilder.Build(s, "/a b/x.EXE"));
         Assert.Contains("-File \"/a b/x.ps1\" /qn", CommandBuilder.Build(s, "/a b/x.ps1").Arguments);
     }
 

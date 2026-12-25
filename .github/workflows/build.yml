@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
+  test:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -20,6 +20,14 @@ jobs:
         run: dotnet test tests/UhbTool.App.Tests
         env:
           UHB_DEVICE_TESTS: "1" # the runner is thrown away afterwards
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
       - name: Publish the portable folder
         shell: pwsh
         run: |
