@@ -1,0 +1,5 @@
+data/password.txt
+data/setupFiles/*
+!data/setupFiles/.gitkeep
+data/bootLogo/
+desktop.ini
