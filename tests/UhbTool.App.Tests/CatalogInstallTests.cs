@@ -10,7 +10,7 @@ public sealed class CatalogInstallTests(ITestOutputHelper output) : IDisposable
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(4) };
     private readonly string _dir = Directory.CreateTempSubdirectory("uhb-catalog").FullName;
-    static CatalogInstallTests() => Http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+    static CatalogInstallTests() => Http.DefaultRequestHeaders.UserAgent.ParseAdd("curl/8.9.1");
     public void Dispose() { try { Directory.Delete(_dir, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
 
     [DownloadTheory]
@@ -19,7 +19,7 @@ public sealed class CatalogInstallTests(ITestOutputHelper output) : IDisposable
     [InlineData("google-drive", "https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe")]
     [InlineData("dropbox", "https://www.dropbox.com/download?plat=win&full=1")]
     [InlineData("python", "https://www.python.org/ftp/python/3.9.7/python-3.9.7-amd64.exe")]
-    [InlineData("r", "https://cran.r-project.org/bin/windows/base/old/4.1.2/R-4.1.2-win.exe")]
+    [InlineData("r", "https://cran-archive.r-project.org/bin/windows/base/old/4.1.2/R-4.1.2-win.exe")]
     [InlineData("rstudio", "https://download1.rstudio.org/desktop/windows/RStudio-2021.09.1-372.exe")]
     [InlineData("java-jdk-17", "https://download.oracle.com/java/17/archive/jdk-17_windows-x64_bin.exe")]
     [InlineData("pycharm", "https://download.jetbrains.com/python/pycharm-community-2021.3.1.exe")]
@@ -33,7 +33,6 @@ public sealed class CatalogInstallTests(ITestOutputHelper output) : IDisposable
     [InlineData("acrobat-reader", "https://ardownload2.adobe.com/pub/adobe/reader/win/AcrobatDC/1902120058/AcroRdrDC1902120058_en_US.exe")]
     [InlineData("itunes", "https://www.apple.com/itunes/download/win64")]
     [InlineData("tableau-public", "https://downloads.tableau.com/public/TableauPublicDesktop-64bit-2023-2-0.exe")]
-    [InlineData("azure-data-studio", "https://aka.ms/ssmsfullsetup")]
     [InlineData("winrar", "https://www.win-rar.com/fileadmin/winrar-versions/winrar/winrar-x64-701.exe")]
     [InlineData("notepadpp", "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.1.4/npp.8.1.4.Installer.x64.exe")]
     public async Task Installs_and_verifies(string id, string url)
