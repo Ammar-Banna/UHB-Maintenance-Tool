@@ -61,7 +61,7 @@ public sealed class ProgramEdit(ProgramDef source) : Observable
     public ObservableCollection<Member> Memberships { get; } = [];
     public bool Sensitive { get; set; } = source.Sensitive;
 
-    public string Label => Loc.Instance.Language == "ar" && NameAr != "" ? NameAr : Name;
+    public string Label => Text.PickName(Name, NameAr, Loc.Instance.Language);
     public bool IsInstaller => source.Action is null;
     /// <summary>One plain file with options; anything richer is kept untouched.</summary>
     public bool IsSimple => IsInstaller && source.Steps is [{ WingetId: null, ExtractTo: null }];
@@ -109,7 +109,7 @@ public sealed class GroupEdit : Observable
     public string Name { get => _name; set { if (Set(ref _name, value)) Changed(nameof(Label)); } }
     public string NameAr { get => _nameAr; set { if (Set(ref _nameAr, value)) Changed(nameof(Label)); } }
     public ObservableCollection<Member> Members { get; }
-    public string Label => Loc.Instance.Language == "ar" && NameAr != "" ? NameAr : Name;
+    public string Label => Text.PickName(Name, NameAr, Loc.Instance.Language);
 
     public GroupDef ToGroup() => _source with { Name = Name.Trim(), NameAr = NameAr.Trim(), Programs = Members.Where(m => m.Included).Select(m => m.Program.Id).ToList() };
 }
@@ -230,6 +230,7 @@ public partial class Editor : Window
     private async void Browse_Click(object sender, RoutedEventArgs e)
     {
         if (Form.Content is not ProgramEdit program) return;
+        AddedNote.Text = "";
         var folder = _services.SetupFolder;
         Directory.CreateDirectory(folder);
         var picker = new OpenFileDialog { Filter = $"{PickerTypes}|{PickerTypes}", InitialDirectory = folder };
@@ -335,6 +336,7 @@ public partial class Editor : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        AddedNote.Text = ""; // the same place shows what is wrong
         if (_programs.FirstOrDefault(p => !p.TimeoutIsValid) is { } bad) { Problem.Text = Loc.Get("editor.badTimeout", bad.Label); return; }
         var catalog = Build();
         if (catalog.Validate() is { } problem) { Problem.Text = Loc.Get(problem); return; }

@@ -84,10 +84,10 @@
         <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{app:T dialog.save}" Click="Save_Click" MinWidth="120" />
         <Button DockPanel.Dock="Right" Content="{app:T dialog.cancel}" IsCancel="True" Click="Cancel_Click" Margin="0,0,10,0" />
         <Button DockPanel.Dock="Left" Style="{StaticResource Quiet}" Content="{app:T password.change}" Click="Password_Click" />
-        <StackPanel VerticalAlignment="Center" Margin="12,0">
+        <Grid VerticalAlignment="Center" Margin="12,0">
           <TextBlock x:Name="Problem" Foreground="{StaticResource Bad}" TextWrapping="Wrap" />
           <TextBlock x:Name="AddedNote" Foreground="{StaticResource Good}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        </StackPanel>
+        </Grid>
       </DockPanel>
     </Border>
     <DockPanel DockPanel.Dock="Left" Width="280" Background="White">

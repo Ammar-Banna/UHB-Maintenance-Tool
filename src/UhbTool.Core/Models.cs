@@ -39,7 +39,7 @@ public sealed record ProgramDef
     public bool PerUser => Action is "system-settings" or "desktop"
         || Verify.Any(v => new[] { "appx:", "%AppData%", "%LocalAppData%", "%UserProfile%" }.Any(p => v.StartsWith(p, StringComparison.OrdinalIgnoreCase)));
 
-    public string DisplayName(string language) => language == "ar" && NameAr != "" ? NameAr : Name;
+    public string DisplayName(string language) => Text.PickName(Name, NameAr, language);
 }
 
 public sealed record GroupDef
@@ -49,7 +49,7 @@ public sealed record GroupDef
     public string NameAr { get; init; } = "";
     public List<string> Programs { get; init; } = [];
 
-    public string DisplayName(string language) => language == "ar" && NameAr != "" ? NameAr : Name;
+    public string DisplayName(string language) => Text.PickName(Name, NameAr, language);
 }
 
 public sealed record Catalog

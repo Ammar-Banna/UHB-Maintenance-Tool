@@ -10,6 +10,10 @@ public sealed record Msg(string Key, params object[] Args)
 
 public static class Text
 {
+    /// <summary>The name to show. A mark keeps "Notepad++" from turning into "++Notepad" inside Arabic text.</summary>
+    public static string PickName(string name, string nameAr, string language) =>
+        language != "ar" ? name : nameAr != "" ? nameAr : name.Length > 0 && !char.IsLetterOrDigit(name[^1]) ? name + "\u200E" : name;
+
     public static IReadOnlyDictionary<string, (string Ar, string En)> All => Table;
 
     public static string Get(string key, string language, params object[] args)
@@ -148,7 +152,7 @@ public static class Text
         ["editor.groups"] = ("المجموعات", "Groups"),
         ["editor.addProgram"] = ("إضافة برنامج", "Add program"),
         ["editor.addNew"] = ("إضافة الملفات الجديدة ({0})", "Add new files ({0})"),
-        ["editor.added"] = ("أُضيفت {0}. راجع المجموعات والخيارات ثم احفظ.", "{0} added. Review the groups and options, then save."),
+        ["editor.added"] = ("عدد البرامج المضافة: {0}. راجع المجموعات والخيارات ثم احفظ.", "Programs added: {0}. Review the groups and options, then save."),
         ["editor.inGroups"] = ("يظهر في المجموعات", "Shown in groups"),
         ["editor.fileHint"] = ("الرمز * يغني عن رقم الإصدار، فتُستخدم أحدث نسخة موجودة.", "* stands for the version, so the newest file present is used."),
         ["editor.addGroup"] = ("إضافة مجموعة", "Add group"),
@@ -158,7 +162,7 @@ public static class Text
         ["editor.file"] = ("ملف التثبيت", "Installer file"),
         ["editor.browse"] = ("اختيار…", "Browse…"),
         ["editor.args"] = ("خيارات التثبيت الصامت", "Silent install options"),
-        ["editor.verify"] = ("مسار التحقق (مسار في كل سطر، ويكفي وجود أحدها)", "Verification paths (one per line; any one is enough)"),
+        ["editor.verify"] = ("مسار التحقق (اتركه فارغًا ليُحفظ بعد أول تثبيت)", "Verification path (leave empty to save it after the first install)"),
         ["editor.interactive"] = ("يحتاج وجود الفني", "Needs the technician"),
         ["editor.sensitive"] = ("حساس: لا يدخل في تحديد الكل", "Sensitive: leave out of select all"),
         ["editor.timeout"] = ("المهلة بالدقائق", "Time limit in minutes"),

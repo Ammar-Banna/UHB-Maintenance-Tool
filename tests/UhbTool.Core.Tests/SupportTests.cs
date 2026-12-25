@@ -61,6 +61,14 @@ public class SupportTests
     });
 
     [Fact]
+    public void Names_keep_their_direction_in_arabic()
+    {
+        Assert.Equal("Notepad++\u200E", Text.PickName("Notepad++", "", "ar"));
+        Assert.Equal("Notepad++", Text.PickName("Notepad++", "", "en"));
+        Assert.Equal("وورد", Text.PickName("Word", "وورد", "ar"));
+    }
+
+    [Fact]
     public void Every_key_used_in_the_source_exists()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
