@@ -49,6 +49,21 @@ public partial class Dialog : Window
             d.First.Password.Length < PasswordHash.MinimumLength ? Loc.Get("password.short", PasswordHash.MinimumLength)
             : d.First.Password != d.Second.Password ? Loc.Get("password.mismatch") : null);
 
+    /// <summary>Stays open while the work runs. Its only button cancels the work.</summary>
+    public static T While<T>(Window owner, string title, string body, string stop, Func<CancellationToken, Task<T>> work)
+    {
+        using var cancel = new CancellationTokenSource();
+        var dialog = new Dialog(title, body, null) { Owner = owner };
+        var button = new Button { Content = stop };
+        button.Click += (_, _) => { button.IsEnabled = false; cancel.Cancel(); };
+        dialog.Buttons.Children.Add(button);
+        var task = work(cancel.Token);
+        dialog.Closing += (_, e) => { if (!task.IsCompleted) { e.Cancel = true; button.IsEnabled = false; cancel.Cancel(); } };
+        dialog.Loaded += async (_, _) => { await Task.WhenAny(task); dialog.Close(); };
+        dialog.ShowDialog();
+        return task.GetAwaiter().GetResult();
+    }
+
     public static bool Login(Window owner, string hash) =>
         ForPassword(owner, Loc.Get("login.title"), Loc.Get("login.body"), Loc.Get("login.open"), repeat: false, d =>
             d.First.Password == "" ? Loc.Get("password.empty") : PasswordHash.Verify(d.First.Password, hash) ? null : Loc.Get("login.wrong")) is not null;

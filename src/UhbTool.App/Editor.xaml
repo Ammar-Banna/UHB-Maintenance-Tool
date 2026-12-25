@@ -32,6 +32,20 @@
           </DockPanel>
           <Label Style="{StaticResource Field}" Content="{app:T editor.args}" Target="{Binding ElementName=Args}" />
           <TextBox x:Name="Args" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" />
+          <WrapPanel Margin="0,10,0,0">
+            <Button Content="{app:T detect.button}" Click="Detect_Click" Margin="0,0,8,0" />
+            <Button Content="{app:T detect.common}" Click="Common_Click" Margin="0,0,8,0" />
+            <Button Content="{app:T trial.button}" Click="Trial_Click" />
+          </WrapPanel>
+          <Border Background="{StaticResource SandPale}" Padding="14,10" Margin="0,12,0,0" Visibility="{Binding HasFinding, Converter={StaticResource Show}}">
+            <StackPanel>
+              <TextBlock Text="{Binding Finding}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              <StackPanel Visibility="{Binding HasSuggestion, Converter={StaticResource Show}}">
+                <TextBlock Text="{Binding Suggestion}" FlowDirection="LeftToRight" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4,0,8" />
+                <Button Content="{app:T detect.use}" Click="UseSuggestion_Click" HorizontalAlignment="Left" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
         </StackPanel>
         <StackPanel Visibility="{Binding IsInstaller, Converter={StaticResource Show}}">
           <Label Style="{StaticResource Field}" Content="{app:T editor.verify}" Target="{Binding ElementName=Verify}" />

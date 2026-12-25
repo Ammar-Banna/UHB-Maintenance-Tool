@@ -54,3 +54,18 @@ jobs:
         with:
           name: UHB-Maintenance-Tool
           path: dist
+  # Large downloads that vendors may move: runs by hand or when a commit message has [installers], and never fails the build.
+  real-installers:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[installers]')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Recognise and try real installers
+        run: dotnet test tests/UhbTool.App.Tests --filter RealInstallerTests --logger "console;verbosity=detailed"
+        env:
+          UHB_DOWNLOAD_TESTS: "1"
