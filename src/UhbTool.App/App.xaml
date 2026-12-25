@@ -9,6 +9,7 @@
     <SolidColorBrush x:Key="Maroon" Color="#8C321E" />
     <SolidColorBrush x:Key="MaroonDeep" Color="#5C1D10" />
     <SolidColorBrush x:Key="Sand" Color="#F1C68E" />
+    <SolidColorBrush x:Key="SandPale" Color="#FBEBD3" />
     <SolidColorBrush x:Key="Ink" Color="#2B1A16" />
     <SolidColorBrush x:Key="InkSoft" Color="#6B5A55" />
     <SolidColorBrush x:Key="Line" Color="#DDD6D4" />

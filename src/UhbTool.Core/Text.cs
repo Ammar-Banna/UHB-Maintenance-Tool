@@ -51,7 +51,7 @@ public static class Text
         ["run.stopping"] = ("سيتوقف بعد المهمة الحالية", "Will stop after the current task"),
         ["run.appsLeft"] = ("بعض البرامج ما زالت مفتوحة: {0}. احفظ عملك وأغلقها، ثم ابدأ من جديد.", "Some programs are still open: {0}. Save your work and close them, then start again."),
         ["done.title"] = ("انتهى التجهيز", "Setup finished"),
-        ["done.retry"] = ("إعادة محاولة الفاشل ({0})", "Retry failed ({0})"),
+        ["done.retry"] = ("إعادة غير المكتمل ({0})", "Retry unfinished ({0})"),
         ["done.report"] = ("فتح التقرير", "Open report"),
         ["done.back"] = ("العودة للمهام", "Back to tasks"),
         ["done.reportFailed"] = ("تعذّر حفظ التقرير: {0}", "The report could not be saved: {0}"),

@@ -41,7 +41,7 @@ public sealed class TaskRow(ProgramDef program, MainViewModel owner) : Observabl
     public string Status => Reviewing
         ? Inspection is null ? "" : Loc.Get(Inspection.Detail)
         : Result is not null
-            ? Result.Outcome is Outcome.Failed or Outcome.Skipped ? $"{Loc.Get("outcome." + Result.Outcome)}: {Loc.Get(Result.Detail)}" : Loc.Get(Result.Detail)
+            ? Result.Outcome == Outcome.Failed && !owner.InDone ? $"{Loc.Get("outcome.Failed")}: {Loc.Get(Result.Detail)}" : Loc.Get(Result.Detail)
             : Loc.Get(Activity ?? new("run.waiting"));
 
     public Look Look => Reviewing
@@ -88,6 +88,9 @@ public sealed class MainViewModel(AppServices services) : Observable
         get => _group;
         set { if (value is not null && Set(ref _group, value)) _ = CheckAsync(); }
     }
+
+    /// <summary>Raised when the run moves to another task.</summary>
+    public event Action<TaskRow>? Moved;
 
     public bool Idle => Phase is Phase.Review or Phase.Done;
     public bool InReview => Phase is Phase.Checking or Phase.Review or Phase.Preparing;
@@ -237,6 +240,10 @@ public sealed class MainViewModel(AppServices services) : Observable
             _finished = _total;
             _report = new(Environment.MachineName, _group!.Name, DateTime.Now, results);
             Phase = Phase.Done;
+            // What needs attention comes first.
+            Sections = new[] { Outcome.Failed, Outcome.NotRun, Outcome.Succeeded, Outcome.Skipped }
+                .Select(o => new Section("outcome." + o, _rows.Where(r => r.Result!.Outcome == o).ToList()))
+                .Where(s => s.Rows.Count > 0).ToList();
             try { ReportPath = _report.Save(_services.ReportsFolder, Loc.Instance.Language); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _notice = new("done.reportFailed", e.Message); }
         }
@@ -255,8 +262,10 @@ public sealed class MainViewModel(AppServices services) : Observable
         row.Activity = e.Activity;
         row.Result = e.Result;
         row.ChangedAll();
+        var moved = e.Result is null && _current != row;
         if (e.Result is null) _current = row; else _finished = e.Index + 1;
         ChangedAll();
+        if (moved) Moved?.Invoke(row);
     }
 
     public void Stop(bool now)

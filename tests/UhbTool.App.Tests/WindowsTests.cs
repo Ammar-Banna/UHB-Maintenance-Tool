@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using UhbTool.App.Services;
 using UhbTool.Core;
+using Xunit.Abstractions;
 
 /// <summary>Tests that change the device. They run only on a throwaway machine that sets UHB_DEVICE_TESTS=1.</summary>
 public sealed class DeviceFactAttribute : FactAttribute
@@ -13,7 +14,7 @@ public sealed class DeviceFactAttribute : FactAttribute
     }
 }
 
-public sealed class WindowsTests : IDisposable
+public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("uhb أداة ").FullName;
     private readonly WindowsHost _host = new();
@@ -63,10 +64,20 @@ public sealed class WindowsTests : IDisposable
     }
 
     [DeviceFact]
-    public void Reads_the_real_disk()
+    public async Task Splits_the_real_disk_or_explains_why_not()
     {
-        var blocker = new ShrinkDiskAction().Blocker();
+        var action = new ShrinkDiskAction();
+        var blocker = action.Blocker();
+        output.WriteLine("Blocker: " + blocker?.In("en"));
         Assert.False(blocker?.Key == "disk.unreadable", blocker?.In("en"));
+        Assert.Equal("disk.notConfirmed", (await action.RunAsync(new(), default)).Detail.Key);
+        if (action.Plan() is not { } plan) return;
+
+        Assert.Equal("disk.changed", (await action.RunAsync(new() { DiskPlan = plan with { BackupSize = 1 } }, default)).Detail.Key);
+        var result = await action.RunAsync(new() { DiskPlan = plan }, default);
+        output.WriteLine($"{plan}: {result.Detail.In("en")}");
+        Assert.True(result.Ok, result.Detail.In("en"));
+        Assert.True(action.IsDone());
     }
 
     [DeviceFact]

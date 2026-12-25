@@ -2,6 +2,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
 using UhbTool.App.Services;
 using UhbTool.Core;
 
@@ -18,6 +21,27 @@ public partial class MainWindow : Window
         _services = services;
         DataContext = Model = new(services);
         Model.Group = Model.Groups.FirstOrDefault();
+        Model.Moved += row => Dispatcher.InvokeAsync(() => ScrollTo(row), DispatcherPriority.Loaded);
+    }
+
+    private void ScrollTo(TaskRow row)
+    {
+        for (var i = 0; i < Model.Sections.Count; i++)
+        {
+            if (!Model.Sections[i].Rows.Contains(row) || Sections.ItemContainerGenerator.ContainerFromIndex(i) is not DependencyObject section) continue;
+            if (FindRow(section) is { } element) element.BringIntoView(new(0, -60, 1, element.ActualHeight + 120));
+        }
+
+        FrameworkElement? FindRow(DependencyObject parent)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is ContentPresenter presenter && presenter.Content == row) return presenter;
+                if (FindRow(child) is { } found) return found;
+            }
+            return null;
+        }
     }
 
     private void Language_Click(object sender, RoutedEventArgs e)

@@ -81,6 +81,7 @@ public sealed class AppServices
     public string? SaveSettings(Settings settings)
     {
         Settings = settings;
+        if (SettingsStore.Unreadable) return "settings.json"; // writing now would erase the password in the damaged file
         try { SettingsStore.Save(settings); return null; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return e.Message; }
     }

@@ -17,7 +17,7 @@ jobs:
       - name: Test the core
         run: dotnet test tests/UhbTool.Core.Tests
       - name: Test on Windows
-        run: dotnet test tests/UhbTool.App.Tests
+        run: dotnet test tests/UhbTool.App.Tests --logger "console;verbosity=detailed"
         env:
           UHB_DEVICE_TESTS: "1" # the runner is thrown away afterwards
   app:

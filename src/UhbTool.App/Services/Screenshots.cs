@@ -23,12 +23,14 @@ public static class Screenshots
             await Save(window, "review");
 
             var run = window.Model.RunAsync(window.Model.Selected, new() { AdminPassword = "demo only" });
-            await Until(() => window.Model.Progress > 0.25);
+            await Until(() => window.Model.Progress > 0.6);
             await Save(window, "running");
             await run;
             await Save(window, "done");
 
-            await SaveOther(new Editor(services), "editor");
+            var editor = new Editor(services);
+            editor.Loaded += (_, _) => editor.List.SelectedIndex = 6;
+            await SaveOther(editor, "editor");
             await SaveOther(new Dialog(Loc.Get("disk.title"), Loc.Get("disk.body"), Loc.Get("disk.sizes", 475, 226, 249),
                 Loc.Get("disk.confirm"), Loc.Get("disk.skip"), Loc.Get("dialog.cancel")), "disk");
 

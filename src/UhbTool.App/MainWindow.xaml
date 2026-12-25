@@ -67,11 +67,11 @@
           <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" />
           <TextBlock Text="{Binding Subtitle}" FontSize="16" Foreground="{StaticResource Sand}" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
-        <ProgressBar VerticalAlignment="Bottom" Height="6" Value="{Binding Progress, Mode=OneWay}" Maximum="1" BorderThickness="0" Background="{StaticResource MaroonDeep}" Foreground="{StaticResource Sand}"
+        <ProgressBar VerticalAlignment="Bottom" Height="8" Value="{Binding Progress, Mode=OneWay}" Maximum="1" BorderThickness="0" Background="{StaticResource MaroonDeep}" Foreground="{StaticResource Sand}"
                      Visibility="{Binding ShowProgress, Converter={StaticResource Show}}" />
       </Grid>
 
-      <Border DockPanel.Dock="Top" Background="{StaticResource Sand}" Padding="28,10">
+      <Border DockPanel.Dock="Top" Background="{StaticResource SandPale}" Padding="28,10">
         <Border.Style>
           <Style TargetType="Border">
             <Style.Triggers><DataTrigger Binding="{Binding Notice}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
