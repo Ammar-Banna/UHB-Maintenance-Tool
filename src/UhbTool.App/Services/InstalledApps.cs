@@ -4,59 +4,68 @@ using UhbTool.Core;
 
 namespace UhbTool.App.Services;
 
-/// <summary>Reads the programs registered in Windows, to find where a new one was installed.</summary>
+/// <summary>Reads the programs registered in Windows, to find and recognise them.</summary>
 public static class InstalledApps
 {
-    /// <summary>Notes what is registered now. The returned function gives the path of a program added since, or null.</summary>
-    public static Func<string?> Watch()
+    private sealed record Entry(string Key, string Name, string? File, string? Folder);
+
+    /// <summary>Notes what is registered now. The returned function gives the verification path of a program added since, or null.</summary>
+    public static Func<string?> Watch(string programName)
     {
-        var before = InstalledPrograms();
-        return () => InstalledPrograms().Where(p => !before.ContainsKey(p.Key) && p.Value is not null).Select(p => Portable(p.Value!)).FirstOrDefault();
+        var before = Read().Select(e => e.Key).ToHashSet();
+        // Some setups register helpers too, so an entry that shares a word with the program comes first. A file proves more than a folder.
+        return () => Read().Where(e => !before.Contains(e.Key))
+            .OrderByDescending(e => SetupFiles.ShareWord(e.Name, programName)).ThenBy(e => e.File is not null ? 0 : e.Folder is not null ? 1 : 2)
+            .Select(e => (e.File ?? e.Folder) is { } path ? Portable(path) : "app:" + SetupFiles.WithoutVersion(e.Name)).FirstOrDefault();
     }
 
-    /// <summary>Uninstall entries by registry key, with the program file or folder each one names.</summary>
-    private static Dictionary<string, string?> InstalledPrograms()
+    /// <param name="pattern">The name shown in Windows' list of programs. "*" stands for part of it.</param>
+    public static bool IsRegistered(string pattern) => Read().Any(e => SetupFiles.Matches(pattern, e.Name));
+
+    private static List<Entry> Read()
     {
-        var found = new Dictionary<string, string?>();
+        var found = new List<Entry>();
         foreach (var (hive, view) in new[] { (RegistryHive.LocalMachine, RegistryView.Registry64), (RegistryHive.LocalMachine, RegistryView.Registry32), (RegistryHive.CurrentUser, RegistryView.Default) })
         {
             using var root = RegistryKey.OpenBaseKey(hive, view);
             using var list = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
-            foreach (var name in list?.GetSubKeyNames() ?? [])
+            foreach (var key in list?.GetSubKeyNames() ?? [])
             {
-                using var entry = list!.OpenSubKey(name);
-                if (entry?.GetValue("DisplayName") is not string || entry.GetValue("SystemComponent") is 1) continue;
-                found[$"{hive}{view}{name}"] = Location(entry);
+                using var entry = list!.OpenSubKey(key);
+                if (entry?.GetValue("DisplayName") is not string name || name.Trim() == "" || entry.GetValue("SystemComponent") is 1) continue;
+                found.Add(new($"{hive}{view}{key}", name.Trim(), ProgramFile(entry), Folder(entry)));
             }
         }
         return found;
     }
 
-    private static string? Location(RegistryKey entry)
+    /// <summary>The icon is normally taken from the program itself.</summary>
+    private static string? ProgramFile(RegistryKey entry)
     {
-        // The icon is normally the program itself; a file proves more than a folder.
         var icon = Clean(entry.GetValue("DisplayIcon"));
-        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        if (icon.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(icon) && !icon.StartsWith(windows, StringComparison.OrdinalIgnoreCase)
-            && !icon.Contains("Package Cache", StringComparison.OrdinalIgnoreCase) && !Path.GetFileName(icon).StartsWith("unins", StringComparison.OrdinalIgnoreCase)) return icon;
+        return icon.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(icon) && !IsShared(icon)
+            && !Path.GetFileName(icon).StartsWith("unins", StringComparison.OrdinalIgnoreCase) ? icon : null;
+    }
 
+    private static string? Folder(RegistryKey entry)
+    {
         var folder = Clean(entry.GetValue("InstallLocation"));
-        if (Directory.Exists(folder)) return folder;
-        foreach (var value in new[] { "DisplayIcon", "UninstallString" })
-        {
-            var file = Clean(entry.GetValue(value));
-            // An .msi keeps its icon in the Windows folder, which says nothing about the program.
-            if (File.Exists(file) && Path.GetDirectoryName(file) is { } parent && !parent.StartsWith(windows, StringComparison.OrdinalIgnoreCase)) return parent;
-        }
-        return null;
+        if (Directory.Exists(folder) && !IsShared(folder)) return folder;
+        return new[] { "DisplayIcon", "UninstallString" }.Select(v => Clean(entry.GetValue(v)))
+            .Where(f => File.Exists(f) && !IsShared(f)).Select(Path.GetDirectoryName).FirstOrDefault();
+    }
 
-        static string Clean(object? value)
-        {
-            var text = (value as string ?? "").Trim();
-            if (text.StartsWith('"')) text = text[1..].Split('"')[0];
-            else if (text.LastIndexOf(',') is > 0 and var comma) text = text[..comma]; // "app.exe,0"
-            return text.TrimEnd('\\');
-        }
+    /// <summary>Installers keep copies and icons in these places, which say nothing about the program.</summary>
+    private static bool IsShared(string path) =>
+        path.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase)
+        || new[] { @"\Package Cache\", @"\InstallShield Installation Information\" }.Any(f => path.Contains(f, StringComparison.OrdinalIgnoreCase));
+
+    private static string Clean(object? value)
+    {
+        var text = (value as string ?? "").Trim();
+        if (text.StartsWith('"')) text = text[1..].Split('"')[0];
+        else if (text.LastIndexOf(',') is > 0 and var comma) text = text[..comma]; // "app.exe,0"
+        return text.TrimEnd('\\');
     }
 
     /// <summary>Replaces this device's folders and the version, so the path is right on the next device and for the next version.</summary>

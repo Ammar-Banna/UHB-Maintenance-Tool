@@ -10,7 +10,7 @@ namespace UhbTool.App.Services;
 public sealed record TrialResult(int ExitCode = 0, string? Window = null, string? InstallPath = null, bool Stopped = false, string? Error = null);
 
 /// <summary>Installs a program once and watches what happens.</summary>
-public sealed class InstallTrial(Command command, bool demo)
+public sealed class InstallTrial(Command command, string name, bool demo)
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(60), RegistrationWait = TimeSpan.FromSeconds(20);
 
@@ -29,7 +29,7 @@ public sealed class InstallTrial(Command command, bool demo)
         limit.CancelAfter(Limit);
         try
         {
-            var newProgram = InstalledApps.Watch();
+            var newProgram = InstalledApps.Watch(name);
             var running = Process.GetProcesses().Select(p => p.Id).ToHashSet();
             string? window = null;
 

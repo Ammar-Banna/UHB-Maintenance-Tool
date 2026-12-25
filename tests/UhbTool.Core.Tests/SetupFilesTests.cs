@@ -51,6 +51,7 @@ public sealed class SetupFilesTests : IDisposable
     [Theory]
     [InlineData("%ProgramFiles%\\JetBrains\\PyCharm Community Edition 2021.3.1\\bin\\pycharm64.exe", "%ProgramFiles%\\JetBrains\\PyCharm Community Edition *\\bin\\pycharm64.exe")]
     [InlineData("%ProgramFiles%\\7-Zip\\7zFM.exe", "%ProgramFiles%\\7-Zip\\7zFM.exe")]
-    [InlineData("C:\\App\\1.2\\app.exe", "C:\\App\\1.2\\app.exe")]
+    [InlineData("C:\\App\\1.2\\app.exe", "C:\\App\\*\\app.exe")]
+    [InlineData("C:\\App\\1.2", "C:\\App\\1.2")]
     public void Paths_survive_the_next_version(string path, string expected) => Assert.Equal(expected, SetupFiles.WithoutVersion(path));
 }

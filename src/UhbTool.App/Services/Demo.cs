@@ -11,7 +11,7 @@ public sealed class DemoHost : IHost
 
     public bool FileExists(string path) => !path.EndsWith("webexapp.msi", StringComparison.OrdinalIgnoreCase);
     public bool IsPresent(string verifyPath) => _present.Contains(verifyPath);
-    public Func<string?> WatchForNewProgram() => () => null;
+    public Func<string?> WatchForNewProgram(string name) => () => null;
     public Catalog Catalog { get; set; } = new();
 
     public async Task<int> RunAsync(Command command, CancellationToken cancel)

@@ -19,10 +19,11 @@ public sealed class WindowsHost : IHost
             using var packages = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages");
             return packages?.GetSubKeyNames().Any(n => n.Contains(verifyPath[5..], StringComparison.OrdinalIgnoreCase)) ?? false;
         }
+        if (verifyPath.StartsWith("app:", StringComparison.OrdinalIgnoreCase)) return InstalledApps.IsRegistered(verifyPath[4..]);
         return PathProbe.Exists(Environment.ExpandEnvironmentVariables(verifyPath));
     }
 
-    public Func<string?> WatchForNewProgram() => InstalledApps.Watch();
+    public Func<string?> WatchForNewProgram(string name) => InstalledApps.Watch(name);
 
     public async Task<int> RunAsync(Command command, CancellationToken cancel)
     {

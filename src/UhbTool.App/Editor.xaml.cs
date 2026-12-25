@@ -311,7 +311,7 @@ public partial class Editor : Window
         if (Form.Content is not ProgramEdit program || FileOf(program) is not { } path) return;
         if (Dialog.Ask(this, Loc.Get("trial.title"), Loc.Get("trial.body", program.Label), null, Loc.Get("trial.start"), Loc.Get("dialog.cancel")) != 0) return;
 
-        var trial = new InstallTrial(CommandBuilder.Build(new() { File = program.File.Trim(), Arguments = program.Arguments.Trim() }, path), _services.IsDemo);
+        var trial = new InstallTrial(CommandBuilder.Build(new() { File = program.File.Trim(), Arguments = program.Arguments.Trim() }, path), program.Name, _services.IsDemo);
         var result = Dialog.While(this, Loc.Get("trial.running"), program.Label, Loc.Get("trial.stop"), trial.RunAsync);
         program.Show(Describe(program, result));
     }
@@ -344,6 +344,9 @@ public partial class Editor : Window
         _closeApproved = true;
         DialogResult = true;
     }
+
+    /// <summary>For automated runs, where nobody can answer the question about unsaved changes.</summary>
+    public void Discard() { _closeApproved = true; Close(); }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
 

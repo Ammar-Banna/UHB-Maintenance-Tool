@@ -18,7 +18,7 @@ public class EngineTests
         public Task ExtractZipAsync(string zip, string to, CancellationToken ct) { Extracted.Add(to); return Task.CompletedTask; }
         public void CreateDesktopShortcut(string target, string name) { }
         public string? NewProgram;
-        public Func<string?> WatchForNewProgram() => () => NewProgram;
+        public Func<string?> WatchForNewProgram(string name) => () => NewProgram;
         public Task DelayAsync(TimeSpan t, CancellationToken ct) { ct.ThrowIfCancellationRequested(); Waited += t; OnDelay(this); return Task.CompletedTask; }
     }
 

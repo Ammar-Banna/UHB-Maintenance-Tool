@@ -33,8 +33,9 @@ public sealed class AnyInstallerTests(ITestOutputHelper output) : IDisposable
 
         Assert.Equal([name], SetupFiles.NotAdded(_dir, []));
         var found = InstallerDetector.Detect(path);
-        var program = new ProgramDef { Id = "new", Name = "new", TimeoutMinutes = 5, Steps = [new() { File = SetupFiles.PatternFor(_dir, name), Arguments = found.Arguments }] };
-        output.WriteLine($"ADDED {name}: {program.Steps[0].File} | {found.Type} | {found.Arguments} | {found.ProductName ?? (name.EndsWith(".msi") ? MsiInfo.ProductName(path) : null) ?? SetupFiles.NameFrom(name)}");
+        var title = found.ProductName ?? (name.EndsWith(".msi") ? MsiInfo.ProductName(path) : null) ?? SetupFiles.NameFrom(name);
+        var program = new ProgramDef { Id = "new", Name = title, TimeoutMinutes = 5, Steps = [new() { File = SetupFiles.PatternFor(_dir, name), Arguments = found.Arguments }] };
+        output.WriteLine($"ADDED {name}: {program.Steps[0].File} | {found.Type} | {found.Arguments} | {title}");
 
         var first = await RunAsync(program);
         output.WriteLine($"RESULT {name}: {first.Outcome}, {first.Detail.In("en")}, {first.LearnedPath} ({first.Duration.TotalSeconds:0} s)");

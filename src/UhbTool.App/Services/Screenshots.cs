@@ -34,7 +34,7 @@ public static class Screenshots
             await SaveOther(new Dialog(Loc.Get("disk.title"), Loc.Get("disk.body"), Loc.Get("disk.sizes", 475, 226, 249),
                 Loc.Get("disk.confirm"), Loc.Get("disk.skip"), Loc.Get("dialog.cancel")), "disk");
 
-            async Task SaveOther(Window other, string name) { other.Show(); await Save(other, name); other.Close(); }
+            async Task SaveOther(Window other, string name) { other.Show(); await Save(other, name); if (other is Editor open) open.Discard(); else other.Close(); }
             async Task Save(Window target, string name)
             {
                 await target.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);

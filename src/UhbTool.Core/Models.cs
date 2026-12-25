@@ -26,7 +26,7 @@ public sealed record ProgramDef
     /// <summary>Name of a built-in action. When set, <see cref="Steps"/> is not used.</summary>
     public string? Action { get; init; }
     public List<InstallStep> Steps { get; init; } = [];
-    /// <summary>Paths that prove the program is installed; any one is enough. "*" stands for part of a name, "appx:Name" checks a Store app.</summary>
+    /// <summary>Paths that prove the program is installed; any one is enough. "*" stands for part of a name, "appx:Name" checks a Store app, "app:Name" the name in Windows' list of programs.</summary>
     public List<string> Verify { get; init; } = [];
     /// <summary>The technician must complete something on screen.</summary>
     public bool Interactive { get; init; }

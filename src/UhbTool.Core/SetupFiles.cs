@@ -18,12 +18,12 @@ public static class SetupFiles
         var parts = path.Split('\\');
         for (var i = 0; i < parts.Length; i++)
         {
-            // Never the extension, and never a name that would be nothing but "*".
+            // Never the extension, and never a last name that would be nothing but "*".
             var extension = i == parts.Length - 1 ? Path.GetExtension(parts[i]) : "";
             if (!CommandBuilder.IsSupported(extension)) extension = "";
             var name = parts[i][..^extension.Length];
             var shorter = Version.Replace(name, "*");
-            if (shorter.Any(char.IsLetter)) parts[i] = shorter + extension;
+            if (shorter.Any(char.IsLetter) || (i < parts.Length - 1 && shorter.Contains('*'))) parts[i] = shorter + extension;
         }
         return string.Join('\\', parts);
     }
@@ -68,6 +68,12 @@ public static class SetupFiles
     {
         var pattern = WithoutVersion(file);
         return pattern != file && Directory.EnumerateFiles(folder).Count(f => Matches(pattern, Path.GetFileName(f))) == 1 ? pattern : file;
+    }
+
+    public static bool ShareWord(string a, string b)
+    {
+        static IEnumerable<string> Words(string s) => Regex.Matches(s, @"\p{L}{3,}").Select(m => m.Value.ToLowerInvariant());
+        return Words(a).Intersect(Words(b)).Any();
     }
 
     /// <summary>A readable name for an installer that does not state its own.</summary>

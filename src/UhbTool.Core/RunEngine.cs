@@ -79,7 +79,7 @@ public sealed class RunEngine(IHost host, IReadOnlyDictionary<string, IBuiltInAc
                 return Done(action.Ok ? Outcome.Succeeded : Outcome.Failed, action.Detail, action.RestartNeeded);
             }
 
-            var newProgram = program.Verify.Count == 0 ? host.WatchForNewProgram() : null;
+            var newProgram = program.Verify.Count == 0 ? host.WatchForNewProgram(program.Name) : null;
             var restart = false;
             int? oddCode = null;
             foreach (var step in program.Steps)
