@@ -36,7 +36,7 @@ public static class Screenshots
                 var program = (ProgramEdit)editor.List.SelectedItem;
                 program.Arguments = "";
                 program.Apply(new(Certainty.Product, "Adobe Acrobat Reader", "/sAll /rs /rps /msi EULA_ACCEPT=YES"));
-            }
+            };
             await SaveOther(editor, "editor");
             await SaveOther(new Dialog(Loc.Get("disk.title"), Loc.Get("disk.body"), Loc.Get("disk.sizes", 475, 226, 249),
                 Loc.Get("disk.confirm"), Loc.Get("disk.skip"), Loc.Get("dialog.cancel")), "disk");
