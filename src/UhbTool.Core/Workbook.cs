@@ -28,7 +28,8 @@ public static class Workbook
     private const string Head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n";
     private const string Office = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
 
-    private static readonly string Styles = Head + $"""
+    // One side for every cell; otherwise Excel puts Latin text at the far edge of an Arabic column.
+    private static string Styles(string side) => Head + $"""
         <styleSheet xmlns="{Main}">
         <numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\-mm\-dd\ hh:mm"/></numFmts>
         <fonts count="4"><font><sz val="11"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FF2E6B3F"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FFB3261E"/><name val="Segoe UI"/></font></fonts>
@@ -36,11 +37,11 @@ public static class Workbook
         <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
         <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
         <cellXfs count="5">
-        <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
-        <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
-        <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
-        <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf>
-        <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf>
+        <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="{side}" vertical="top" wrapText="1"/></xf>
+        <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="{side}" vertical="center"/></xf>
+        <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="{side}" vertical="top"/></xf>
+        <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="{side}" vertical="top"/></xf>
+        <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="{side}" vertical="top"/></xf>
         </cellXfs>
         </styleSheet>
         """;
@@ -61,7 +62,7 @@ public static class Workbook
             Add("xl/_rels/workbook.xml.rels", Relationships(string.Concat(numbers.Select(n => $"<Relationship Id=\"rId{n}\" Type=\"{Rel}/worksheet\" Target=\"worksheets/sheet{n}.xml\"/>"))
                 + $"<Relationship Id=\"rId{sheets.Count + 1}\" Type=\"{Rel}/styles\" Target=\"styles.xml\"/>"));
             Add("xl/workbook.xml", Head + $"<workbook xmlns=\"{Main}\" xmlns:r=\"{Rel}\"><sheets>" + string.Concat(numbers.Select(n => $"<sheet name=\"{Escape(sheets[n - 1].Name)}\" sheetId=\"{n}\" r:id=\"rId{n}\"/>")) + "</sheets></workbook>");
-            Add("xl/styles.xml", Styles);
+            Add("xl/styles.xml", Styles(rightToLeft ? "right" : "left"));
             foreach (var n in numbers) Add($"xl/worksheets/sheet{n}.xml", SheetXml(sheets[n - 1], rightToLeft, first: n == 1));
         }
         File.Move(temp, path, overwrite: true);
