@@ -54,3 +54,17 @@ jobs:
         with:
           name: UHB-Maintenance-Tool
           path: dist
+  # Vendors move their downloads, so a failure here does not fail the build.
+  real-installers:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Recognise and try real installers
+        run: dotnet test tests/UhbTool.App.Tests --filter RealInstallerTests --logger "console;verbosity=detailed"
+        env:
+          UHB_DOWNLOAD_TESTS: "1"

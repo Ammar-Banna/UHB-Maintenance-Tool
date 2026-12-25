@@ -27,7 +27,7 @@ public sealed class WindowsHost : IHost
         using var process = Process.Start(new ProcessStartInfo(command.FileName, command.Arguments)
         {
             UseShellExecute = false,
-            CreateNoWindow = Path.GetFileName(command.FileName) is "powershell.exe" or "winget.exe" or "powercfg.exe",
+            CreateNoWindow = Path.GetFileName(command.FileName) is "powershell.exe" or "winget.exe" or "powercfg.exe" or "reg.exe" or "cmd.exe",
             WorkingDirectory = command.WorkingDirectory ?? "",
         })!;
         try

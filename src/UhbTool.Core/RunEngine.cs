@@ -93,6 +93,9 @@ public sealed class RunEngine(IHost host, IReadOnlyDictionary<string, IBuiltInAc
                 if (code is 3010 or 1641) restart = true;
                 else if (code == 1602) return Done(Outcome.Failed, new("result.userCancelled"));
                 else if (code == 1618) return Done(Outcome.Failed, new("result.installerBusy"));
+                else if (code == 1638) return Done(Outcome.Failed, new("result.otherVersion"));
+                else if (code == 2359302) return Done(Outcome.Skipped, new("state.installed")); // Windows Update: already there
+                else if (code == -2145124329) return Done(Outcome.Failed, new("result.notApplicable"));
                 else if (code != 0) oddCode = code;
             }
 
