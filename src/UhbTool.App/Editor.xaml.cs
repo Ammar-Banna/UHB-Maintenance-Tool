@@ -40,6 +40,7 @@ public sealed class ProgramEdit(ProgramDef source) : Observable
     /// <summary>Fills in what is empty and only suggests where something was typed.</summary>
     public void Apply(Detection found)
     {
+        if (found.Arguments == "" && found.Certainty == Certainty.Unknown && Arguments.Trim() == "") Interactive = true; // it will open a window
         if (Verify.Trim() == "" && found.Verify is { } verify) Verify = verify;
         if (found.ProductName is { Length: > 0 } product && Name == Loc.Get("editor.newProgram")) Name = product;
 
@@ -56,9 +57,11 @@ public sealed class ProgramEdit(ProgramDef source) : Observable
             _ => Loc.Get(current == "" ? "detect.filled" : "detect.same", found.Type),
         });
     }
+    /// <summary>One entry per group, shared with the group's own list.</summary>
+    public ObservableCollection<Member> Memberships { get; } = [];
     public bool Sensitive { get; set; } = source.Sensitive;
 
-    public string Label => Loc.Instance.Language == "ar" && NameAr != "" ? NameAr : Name;
+    public string Label => Text.PickName(Name, NameAr, Loc.Instance.Language);
     public bool IsInstaller => source.Action is null;
     /// <summary>One plain file with options; anything richer is kept untouched.</summary>
     public bool IsSimple => IsInstaller && source.Steps is [{ WingetId: null, ExtractTo: null }];
@@ -75,29 +78,38 @@ public sealed class ProgramEdit(ProgramDef source) : Observable
     };
 }
 
-public sealed class Member(ProgramEdit program, bool included)
+public sealed class Member : Observable
 {
-    public ProgramEdit Program => program;
-    public bool Included { get; set; } = included;
+    private bool _included;
+    public Member(ProgramEdit program, GroupEdit group, bool included)
+    {
+        (Program, Group, _included) = (program, group, included);
+        program.Memberships.Add(this);
+    }
+
+    public ProgramEdit Program { get; }
+    public GroupEdit Group { get; }
+    public bool Included { get => _included; set => Set(ref _included, value); }
 }
 
 public sealed class GroupEdit : Observable
 {
     private readonly GroupDef _source;
+    public string Id => _source.Id;
     private string _name, _nameAr;
 
     public GroupEdit(GroupDef source, IEnumerable<ProgramEdit> programs)
     {
         (_source, _name, _nameAr) = (source, source.Name, source.NameAr);
         // Members first, in the group's own order, so saving does not reorder tasks.
-        Members = new(programs.Select(p => new Member(p, source.Programs.Contains(p.Id)))
+        Members = new(programs.Select(p => new Member(p, this, source.Programs.Contains(p.Id)))
             .OrderBy(m => m.Included ? source.Programs.IndexOf(m.Program.Id) : int.MaxValue));
     }
 
     public string Name { get => _name; set { if (Set(ref _name, value)) Changed(nameof(Label)); } }
     public string NameAr { get => _nameAr; set { if (Set(ref _nameAr, value)) Changed(nameof(Label)); } }
     public ObservableCollection<Member> Members { get; }
-    public string Label => Loc.Instance.Language == "ar" && NameAr != "" ? NameAr : Name;
+    public string Label => Text.PickName(Name, NameAr, Loc.Instance.Language);
 
     public GroupDef ToGroup() => _source with { Name = Name.Trim(), NameAr = NameAr.Trim(), Programs = Members.Where(m => m.Included).Select(m => m.Program.Id).ToList() };
 }
@@ -108,11 +120,14 @@ public partial class Editor : Window
     private readonly ObservableCollection<ProgramEdit> _programs;
     private readonly ObservableCollection<GroupEdit> _groups;
     private readonly string _before;
+    private readonly string? _currentGroup;
     private bool _closeApproved;
 
-    public Editor(AppServices services)
+    /// <param name="currentGroup">New programs join this group.</param>
+    public Editor(AppServices services, string? currentGroup = null)
     {
         _services = services;
+        _currentGroup = currentGroup;
         _programs = new(services.Catalog.Programs.Select(p => new ProgramEdit(p)));
         _groups = new(services.Catalog.Groups.Select(g => new GroupEdit(g, _programs)));
         InitializeComponent();
@@ -131,7 +146,50 @@ public partial class Editor : Window
         List.ItemsSource = OnPrograms ? _programs : _groups;
         AddButton.Content = Loc.Get(OnPrograms ? "editor.addProgram" : "editor.addGroup");
         List.SelectedIndex = 0;
+        ShowNewFiles();
     }
+
+    private List<string> NewFiles() => _services.NewFiles(Build().Programs.SelectMany(p => p.Steps).Select(s => s.File));
+
+    private void ShowNewFiles()
+    {
+        var count = OnPrograms ? NewFiles().Count : 0;
+        AddNewButton.Content = Loc.Get("editor.addNew", count);
+        AddNewButton.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private ProgramEdit AddProgram(string file = "")
+    {
+        var program = new ProgramEdit(new() { Id = Guid.NewGuid().ToString("N")[..8], Name = Loc.Get("editor.newProgram"), Steps = [new() { File = file }] });
+        _programs.Add(program);
+        foreach (var group in _groups) group.Members.Add(new(program, group, group.Id == _currentGroup));
+        return program;
+    }
+
+    /// <summary>Adds every installer in setupFiles that no program uses yet.</summary>
+    public async Task AddNewFilesAsync()
+    {
+        IsEnabled = false;
+        try
+        {
+            var added = new List<ProgramEdit>();
+            foreach (var file in NewFiles())
+            {
+                var program = AddProgram(SetupFiles.PatternFor(_services.SetupFolder, file));
+                await DetectAsync(program);
+                if (program.Name == Loc.Get("editor.newProgram")) program.Name = SetupFiles.NameFrom(file);
+                added.Add(program);
+            }
+            if (added.Count == 0) return;
+            List.SelectedItem = added[0];
+            List.ScrollIntoView(added[0]);
+            Problem.Text = "";
+            AddedNote.Text = Loc.Get("editor.added", added.Count);
+        }
+        finally { IsEnabled = true; ShowNewFiles(); }
+    }
+
+    private async void AddNew_Click(object sender, RoutedEventArgs e) => await AddNewFilesAsync();
 
     private void List_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -141,17 +199,10 @@ public partial class Editor : Window
 
     private void Add_Click(object sender, RoutedEventArgs e)
     {
-        var id = Guid.NewGuid().ToString("N")[..8];
-        if (OnPrograms)
-        {
-            var program = new ProgramEdit(new() { Id = id, Name = Loc.Get("editor.newProgram"), Steps = [new()] });
-            _programs.Add(program);
-            foreach (var group in _groups) group.Members.Add(new(program, false));
-            List.SelectedItem = program;
-        }
+        if (OnPrograms) List.SelectedItem = AddProgram();
         else
         {
-            var group = new GroupEdit(new() { Id = id, Name = Loc.Get("editor.newGroup") }, _programs);
+            var group = new GroupEdit(new() { Id = Guid.NewGuid().ToString("N")[..8], Name = Loc.Get("editor.newGroup") }, _programs);
             _groups.Add(group);
             List.SelectedItem = group;
         }
@@ -167,13 +218,19 @@ public partial class Editor : Window
             foreach (var group in _groups)
                 if (group.Members.FirstOrDefault(m => m.Program == program) is { } member) group.Members.Remove(member);
         }
-        else if (List.SelectedItem is GroupEdit group) _groups.Remove(group);
+        else if (List.SelectedItem is GroupEdit group)
+        {
+            _groups.Remove(group);
+            foreach (var member in group.Members) member.Program.Memberships.Remove(member);
+        }
         List.SelectedIndex = Math.Min(index, List.Items.Count - 1);
+        ShowNewFiles();
     }
 
     private async void Browse_Click(object sender, RoutedEventArgs e)
     {
         if (Form.Content is not ProgramEdit program) return;
+        AddedNote.Text = "";
         var folder = _services.SetupFolder;
         Directory.CreateDirectory(folder);
         var picker = new OpenFileDialog { Filter = $"{PickerTypes}|{PickerTypes}", InitialDirectory = folder };
@@ -181,7 +238,13 @@ public partial class Editor : Window
 
         // Already inside setupFiles (perhaps in a subfolder): just refer to it.
         var relative = Path.GetRelativePath(folder, picker.FileName);
-        if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) { program.File = relative; await DetectAsync(program); return; }
+        if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) 
+        {
+            program.File = relative.Contains('\\') ? relative : SetupFiles.PatternFor(folder, relative);
+            await DetectAsync(program);
+            ShowNewFiles();
+            return;
+        }
 
         var name = Path.GetFileName(picker.FileName);
         var target = Path.Combine(folder, name);
@@ -191,7 +254,7 @@ public partial class Editor : Window
         {
             // Installers can be gigabytes, so copy in the background and rename once complete.
             await Task.Run(() => { File.Copy(picker.FileName, target + ".part", overwrite: true); File.Move(target + ".part", target); });
-            program.File = name;
+            program.File = SetupFiles.PatternFor(folder, name);
             Problem.Text = "";
             await DetectAsync(program);
         }
@@ -213,7 +276,11 @@ public partial class Editor : Window
     private async Task DetectAsync(ProgramEdit program)
     {
         if (FileOf(program) is not { } path) return;
-        try { program.Apply(await Task.Run(() => InstallerDetector.Detect(path))); }
+        try { program.Apply(await Task.Run(() =>
+            {
+                var found = InstallerDetector.Detect(path);
+                return found.ProductName is null && path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ? found with { ProductName = MsiInfo.ProductName(path) } : found;
+            })); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.Xml.XmlException) { program.Show(Loc.Get("detect.failed", e.Message)); }
     }
 
@@ -245,7 +312,7 @@ public partial class Editor : Window
         if (Form.Content is not ProgramEdit program || FileOf(program) is not { } path) return;
         if (Dialog.Ask(this, Loc.Get("trial.title"), Loc.Get("trial.body", program.Label), null, Loc.Get("trial.start"), Loc.Get("dialog.cancel")) != 0) return;
 
-        var trial = new InstallTrial(CommandBuilder.Build(new() { File = program.File.Trim(), Arguments = program.Arguments.Trim() }, path), _services.IsDemo);
+        var trial = new InstallTrial(CommandBuilder.Build(new() { File = program.File.Trim(), Arguments = program.Arguments.Trim() }, path), program.Name, _services.IsDemo);
         var result = Dialog.While(this, Loc.Get("trial.running"), program.Label, Loc.Get("trial.stop"), trial.RunAsync);
         program.Show(Describe(program, result));
     }
@@ -269,6 +336,7 @@ public partial class Editor : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        AddedNote.Text = ""; // the same place shows what is wrong
         if (_programs.FirstOrDefault(p => !p.TimeoutIsValid) is { } bad) { Problem.Text = Loc.Get("editor.badTimeout", bad.Label); return; }
         var catalog = Build();
         if (catalog.Validate() is { } problem) { Problem.Text = Loc.Get(problem); return; }
@@ -278,6 +346,9 @@ public partial class Editor : Window
         _closeApproved = true;
         DialogResult = true;
     }
+
+    /// <summary>For automated runs, where nobody can answer the question about unsaved changes.</summary>
+    public void Discard() { _closeApproved = true; Close(); }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
 

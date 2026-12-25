@@ -6,10 +6,12 @@ public sealed record Command(string FileName, string Arguments, string? WorkingD
 public interface IHost
 {
     bool FileExists(string path);
-    /// <summary>Checks a file or folder. Environment variables are expanded; "appx:Name" checks a Store app.</summary>
+    /// <summary>Checks a file or folder. Environment variables are expanded; "appx:Name" checks a Store app and "app:Name" the name in Windows' list of programs.</summary>
     bool IsPresent(string verifyPath);
     /// <summary>Runs a program to completion and returns its exit code. Cancelling kills it and its children.</summary>
     Task<int> RunAsync(Command command, CancellationToken cancel);
+    /// <summary>Notes what is installed now. The returned function gives the verification path of a program added since, or null.</summary>
+    Func<string?> WatchForNewProgram(string name);
     Task ExtractZipAsync(string zip, string destination, CancellationToken cancel);
     void CreateDesktopShortcut(string target, string name);
     Task DelayAsync(TimeSpan time, CancellationToken cancel);

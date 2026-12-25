@@ -98,6 +98,7 @@ public sealed class DetectorTests : IDisposable
         var d = InstallerDetector.Detect(Exe("setup.exe", U("hdrFileDescription\0\0Google Update Setup\0")));
         Assert.Equal("Google Chrome", d.Type);
         Assert.Null(InstallerDetector.Detect(Exe("w.exe", U("hdrProductName\0\0Microsoft Windows Operating System\0"))).ProductName);
+        Assert.Equal("Real", InstallerDetector.Detect(Exe("g.exe", U("hdrProductName\0\0SOFTWARE\\Microsoft1\0hdrProductName\0\0Real\0"))).ProductName);
         Assert.Equal("My App", InstallerDetector.Detect(Exe("s.exe", U("hdrProductName\0\0My App\0"))).ProductName);
     }
 

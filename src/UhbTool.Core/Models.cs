@@ -1,9 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace UhbTool.Core;
 
 /// <summary>One installer to run. A program may need several, e.g. an English and an Arabic package.</summary>
 public sealed record InstallStep
 {
-    /// <summary>File inside the setupFiles folder (.exe, .msi, .ps1 or .zip).</summary>
+    /// <summary>File inside the setupFiles folder. "*" stands for the version; the highest one is used.</summary>
     public string File { get; init; } = "";
     public string Arguments { get; init; } = "";
     /// <summary>An optional step is skipped when its file is missing.</summary>
@@ -24,7 +26,7 @@ public sealed record ProgramDef
     /// <summary>Name of a built-in action. When set, <see cref="Steps"/> is not used.</summary>
     public string? Action { get; init; }
     public List<InstallStep> Steps { get; init; } = [];
-    /// <summary>Paths that prove the program is installed; any one is enough. "appx:Name" checks a Store app.</summary>
+    /// <summary>Paths that prove the program is installed; any one is enough. "*" stands for part of a name, "appx:Name" checks a Store app, "app:Name" the name in Windows' list of programs.</summary>
     public List<string> Verify { get; init; } = [];
     /// <summary>The technician must complete something on screen.</summary>
     public bool Interactive { get; init; }
@@ -32,7 +34,12 @@ public sealed record ProgramDef
     public bool Sensitive { get; init; }
     public int TimeoutMinutes { get; init; } = 60;
 
-    public string DisplayName(string language) => language == "ar" && NameAr != "" ? NameAr : Name;
+    /// <summary>Affects only the account that runs the tool, not everyone on the device.</summary>
+    [JsonIgnore]
+    public bool PerUser => Action is "system-settings" or "desktop"
+        || Verify.Any(v => new[] { "appx:", "%AppData%", "%LocalAppData%", "%UserProfile%" }.Any(p => v.StartsWith(p, StringComparison.OrdinalIgnoreCase)));
+
+    public string DisplayName(string language) => Text.PickName(Name, NameAr, language);
 }
 
 public sealed record GroupDef
@@ -42,7 +49,7 @@ public sealed record GroupDef
     public string NameAr { get; init; } = "";
     public List<string> Programs { get; init; } = [];
 
-    public string DisplayName(string language) => language == "ar" && NameAr != "" ? NameAr : Name;
+    public string DisplayName(string language) => Text.PickName(Name, NameAr, language);
 }
 
 public sealed record Catalog

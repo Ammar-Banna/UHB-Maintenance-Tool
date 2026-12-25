@@ -17,6 +17,8 @@ public class EngineTests
         public Task<int> RunAsync(Command c, CancellationToken ct) { Ran.Add(c); return OnRun(c, ct); }
         public Task ExtractZipAsync(string zip, string to, CancellationToken ct) { Extracted.Add(to); return Task.CompletedTask; }
         public void CreateDesktopShortcut(string target, string name) { }
+        public string? NewProgram;
+        public Func<string?> WatchForNewProgram(string name) => () => NewProgram;
         public Task DelayAsync(TimeSpan t, CancellationToken ct) { ct.ThrowIfCancellationRequested(); Waited += t; OnDelay(this); return Task.CompletedTask; }
     }
 
@@ -152,6 +154,22 @@ public class EngineTests
         var order = RunEngine.Order([App("disk") with { Sensitive = true }, App("auto"), App("logo") with { Sensitive = true, Interactive = true }]);
         Assert.Equal(["logo", "auto", "disk"], order.Select(p => p.Id));
     }
+
+    [Fact]
+    public async Task Learns_where_a_new_program_was_installed()
+    {
+        _host.OnDelay = h => { if (h.Waited > TimeSpan.FromSeconds(5)) h.NewProgram = "found"; }; // registered a little late
+        var r = (await Run(App("a") with { Verify = [] }))[0];
+        Assert.Equal((Outcome.Succeeded, "found"), (r.Outcome, r.LearnedPath));
+
+        _host.NewProgram = null;
+        _host.OnDelay = _ => { };
+        Assert.Equal("result.unverified", (await Run(App("a") with { Verify = [] }))[0].Detail.Key);
+    }
+
+    [Fact]
+    public void Tidies_the_desktop_after_every_installer() =>
+        Assert.Equal(["a", "desk", "disk"], RunEngine.Order([App("desk") with { Action = "desktop" }, App("disk") with { Sensitive = true }, App("a")]).Select(p => p.Id));
 
     [Fact]
     public async Task Missing_required_file_fails_but_optional_is_skipped()

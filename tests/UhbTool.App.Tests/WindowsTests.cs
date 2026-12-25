@@ -54,7 +54,11 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
     {
         Assert.True(_host.IsPresent(@"%SystemRoot%\System32"));
         Assert.False(_host.IsPresent("appx:NoSuchApp12345"));
+        Assert.True(_host.IsPresent(@"%SystemRoot%\Sys*32\cmd.exe"));
     }
+
+    [Fact]
+    public void The_same_account_is_not_reported_as_another_user() => Assert.Null(Desktop.OtherSignedInUser());
 
     [Fact]
     public void PowerShell_errors_carry_their_message()
@@ -132,11 +136,9 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
     [DeviceFact]
     public async Task Tidies_the_desktop()
     {
-        File.WriteAllText(Path.Combine(_dir, "apexoneagent.msi"), "x");
         var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         File.WriteAllText(Path.Combine(desktop, "Google Docs.lnk"), "x");
-        Assert.True((await new DesktopAction(_dir).RunAsync(new(), default)).Ok);
+        Assert.True((await new DesktopAction().RunAsync(new(), default)).Ok);
         Assert.False(File.Exists(Path.Combine(desktop, "Google Docs.lnk")));
-        Assert.True(File.Exists(Path.Combine(desktop, "apexoneagent.msi")));
     }
 }

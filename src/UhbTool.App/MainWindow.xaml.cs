@@ -125,10 +125,18 @@ public partial class MainWindow : Window
         catch (Win32Exception error) { Dialog.Tell(this, Loc.Get("done.openFailed", error.Message)); }
     }
 
+    private void Restart_Click(object sender, RoutedEventArgs e)
+    {
+        if (Dialog.Ask(this, Loc.Get("restart.title"), Loc.Get("restart.body"), null, Loc.Get("restart.confirm"), Loc.Get("dialog.cancel")) != 0) return;
+        if (_services.IsDemo) { Dialog.Tell(this, Loc.Get("restart.demo")); return; }
+        try { Desktop.Restart(); }
+        catch (Win32Exception error) { Dialog.Tell(this, Loc.Get("restart.failed", error.Message)); }
+    }
+
     private void Manage_Click(object sender, RoutedEventArgs e)
     {
         if (!Unlock()) return;
-        if (new Editor(_services) { Owner = this }.ShowDialog() == true) Model.ReloadCatalog();
+        if (new Editor(_services, Model.Group?.Group.Id) { Owner = this }.ShowDialog() == true) Model.ReloadCatalog();
     }
 
     private bool Unlock()

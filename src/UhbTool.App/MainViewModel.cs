@@ -76,6 +76,7 @@ public sealed class MainViewModel(AppServices services) : Observable
     private TaskRow? _current;
     private int _finished, _total, _checkId;
     private Report? _report;
+    private List<string> _newFiles = [];
 
     public Phase Phase { get; private set; } = Phase.Review;
     public List<GroupItem> Groups { get; private set; } = services.Catalog.Groups.Select(g => new GroupItem(g)).ToList();
@@ -100,6 +101,7 @@ public sealed class MainViewModel(AppServices services) : Observable
     public bool CanStart => Phase == Phase.Review && Selected.Count > 0;
     public bool CanStop => InRun && _control is { StopAfterCurrent: false } or { Abort.IsCancellationRequested: false };
     public bool HasReport => ReportPath is not null;
+    public bool CanRestart => InDone && _report!.RestartNeeded;
     public bool HasFailures => InDone && Failed.Count > 0;
     public double Progress => _total == 0 ? 0 : (double)_finished / _total;
     public ProgramDef? Current => _current?.Program;
@@ -125,7 +127,10 @@ public sealed class MainViewModel(AppServices services) : Observable
         {
             var lines = new List<string>();
             if (_notice is not null) lines.Add(Loc.Get(_notice));
+            if (InReview && _newFiles.Count > 0) lines.Add(Loc.Get("review.newFiles", string.Join(Loc.Instance.Language == "ar" ? "، " : ", ", _newFiles.Take(5)) + (_newFiles.Count > 5 ? " …" : "")));
             if (InDone && _report!.RestartNeeded) lines.Add(Loc.Get("report.restart"));
+            if (!InDone && _services.OtherUser is { } other && _rows.Where(r => r.Program.PerUser).Select(r => r.Name).ToList() is { Count: > 0 } affected)
+                lines.Add(Loc.Get("account.other", Environment.UserName, other, string.Join(Loc.Instance.Language == "ar" ? "، " : ", ", affected)));
             if (_services.IsDemo) lines.Add(Loc.Get("app.demo"));
             return string.Join("\n", lines);
         }
@@ -171,7 +176,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         ChangedAll();
     }
 
-    /// <summary>Reads the state of every task in the group. Only the latest check may update the screen.</summary>
+    /// <summary>Reads the state of every task in the group, then selects <paramref name="select"/>, or everything ready that is not sensitive. Only the latest check may update the screen.</summary>
     public async Task CheckAsync(IReadOnlySet<string>? select = null)
     {
         if (_group is null) return;
@@ -181,6 +186,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         ReportPath = null;
         var rows = _rows = _services.Catalog.ProgramsOf(_group.Group).Select(p => new TaskRow(p, this)).ToList();
         BuildSections();
+        _newFiles = _services.NewFiles();
         ChangedAll();
 
         // Reading the disk can take half a minute, so the other tasks do not wait for it.
@@ -191,7 +197,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         if (id != _checkId) return;
 
         Phase = Phase.Review;
-        foreach (var row in rows) { row.Selected = select?.Contains(row.Program.Id) ?? false; row.ChangedAll(); }
+        foreach (var row in rows) { row.Selected = select?.Contains(row.Program.Id) ?? !row.Program.Sensitive; row.ChangedAll(); }
         ChangedAll();
         await diskCheck;
         if (id == _checkId && InReview) ChangedAll();
@@ -244,6 +250,7 @@ public sealed class MainViewModel(AppServices services) : Observable
 
             // Results are the truth; progress events may still be queued.
             for (var i = 0; i < _rows.Count; i++) _rows[i].Result = results[i];
+            _services.Learn(results);
             _finished = _total;
             _report = new(Environment.MachineName, _group!.Name, DateTime.Now, results);
             Phase = Phase.Done;

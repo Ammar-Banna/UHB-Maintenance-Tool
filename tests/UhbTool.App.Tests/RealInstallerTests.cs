@@ -50,14 +50,14 @@ public sealed class RealInstallerTests(ITestOutputHelper output) : IDisposable
     }
 
     [DownloadTheory]
-    [InlineData("winrar.exe", @"%ProgramFiles%\WinRAR", "https://www.win-rar.com/fileadmin/winrar-versions/winrar/winrar-x64-701.exe")]
-    [InlineData("npp.exe", @"%ProgramFiles%\Notepad++", "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.7.5/npp.8.7.5.Installer.x64.exe")]
-    [InlineData("VSCodeUserSetup-x64.exe", @"%LocalAppData%\Programs\Microsoft VS Code", "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user")]
+    [InlineData("winrar.exe", @"%ProgramFiles%\WinRAR\WinRAR.exe", "https://www.win-rar.com/fileadmin/winrar-versions/winrar/winrar-x64-701.exe")]
+    [InlineData("npp.exe", @"%ProgramFiles%\Notepad++\notepad++.exe", "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.7.5/npp.8.7.5.Installer.x64.exe")]
+    [InlineData("VSCodeUserSetup-x64.exe", @"%LocalAppData%\Programs\Microsoft VS Code\Code.exe", "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user")]
     public async Task Installs_silently_with_the_detected_options(string name, string folder, string url)
     {
         var path = await Download(url, name);
         var found = InstallerDetector.Detect(path);
-        var result = await new InstallTrial(CommandBuilder.Build(new() { File = name, Arguments = found.Arguments }, path), demo: false).RunAsync(default);
+        var result = await new InstallTrial(CommandBuilder.Build(new() { File = name, Arguments = found.Arguments }, path), found.ProductName ?? name, demo: false).RunAsync(default);
         output.WriteLine($"{name}: {found}\n  {result}");
         Assert.Equal((0, null, folder), (result.ExitCode, result.Window, result.InstallPath));
     }

@@ -204,9 +204,14 @@ public static class InstallerDetector
     /// <summary>Reads a value from the file's version details, which are stored as UTF-16 "key, padding, value".</summary>
     private static string? VersionString(byte[] data, string key)
     {
-        var at = data.AsSpan().IndexOf(Encoding.Unicode.GetBytes(key + "\0"));
-        if (at < 0) return null;
-        at += (key.Length + 1) * 2;
+        var name = Encoding.Unicode.GetBytes(key + "\0");
+        for (var from = 0; data.AsSpan(from).IndexOf(name) is >= 0 and var found; from += found + name.Length)
+            if (ValueAt(data, from + found + name.Length) is { } value) return value;
+        return null;
+    }
+
+    private static string? ValueAt(byte[] data, int at)
+    {
         while (at + 1 < data.Length && data[at] == 0 && data[at + 1] == 0 && at % 4 != 0) at += 2;
         var value = new StringBuilder();
         for (; at + 1 < data.Length && value.Length < 200; at += 2)
@@ -216,6 +221,7 @@ public static class InstallerDetector
             value.Append(c);
         }
         var text = value.ToString().Trim();
-        return text.Length == 0 || text.Any(char.IsControl) ? null : text;
+        // The same words also appear in program code, followed by registry paths or format strings.
+        return text.Length == 0 || text.Any(c => char.IsControl(c) || c is '\\' or '%' or '{') ? null : text;
     }
 }

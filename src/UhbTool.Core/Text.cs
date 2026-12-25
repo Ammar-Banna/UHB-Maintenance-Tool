@@ -10,6 +10,10 @@ public sealed record Msg(string Key, params object[] Args)
 
 public static class Text
 {
+    /// <summary>The name to show. A mark keeps "Notepad++" from turning into "++Notepad" inside Arabic text.</summary>
+    public static string PickName(string name, string nameAr, string language) =>
+        language != "ar" ? name : nameAr != "" ? nameAr : name.Length > 0 && !char.IsLetterOrDigit(name[^1]) ? name + "\u200E" : name;
+
     public static IReadOnlyDictionary<string, (string Ar, string En)> All => Table;
 
     public static string Get(string key, string language, params object[] args)
@@ -38,6 +42,7 @@ public static class Text
         ["review.start"] = ("ابدأ التجهيز ({0})", "Start setup ({0})"),
         ["review.closeApps"] = ("إغلاق البرامج المفتوحة قبل البدء", "Close open programs before starting"),
         ["review.counts"] = ("{0} جاهزة، {1} مثبّتة، {2} غير متاحة", "{0} ready, {1} installed, {2} unavailable"),
+        ["review.newFiles"] = ("ملفات جديدة في setupFiles لم تُضف بعد: {0}. أضفها من «إدارة البرامج».", "New files in setupFiles are not added yet: {0}. Add them in Manage programs."),
         ["review.checking"] = ("جارٍ فحص الجهاز…", "Checking this device…"),
         ["review.empty"] = ("لا توجد مهام في هذه المجموعة. أضفها من «إدارة البرامج».", "This group has no tasks. Add some in Manage programs."),
         ["review.noGroups"] = ("لا توجد مجموعات. أضف واحدة من «إدارة البرامج».", "There are no groups. Add one in Manage programs."),
@@ -57,6 +62,15 @@ public static class Text
         ["done.reportFailed"] = ("تعذّر حفظ التقرير: {0}", "The report could not be saved: {0}"),
         ["done.openFailed"] = ("تعذّر فتح الملف: {0}", "The file could not be opened: {0}"),
 
+        ["restart.button"] = ("إعادة تشغيل الجهاز", "Restart device"),
+        ["restart.title"] = ("إعادة تشغيل الجهاز الآن؟", "Restart the device now?"),
+        ["restart.body"] = ("ستُغلق كل البرامج المفتوحة. احفظ عملك أولًا. تقرير التجهيز محفوظ.", "All open programs will close. Save your work first. The setup report is already saved."),
+        ["restart.confirm"] = ("أعد التشغيل", "Restart"),
+        ["restart.failed"] = ("تعذّرت إعادة التشغيل: {0}. أعد التشغيل من قائمة ابدأ.", "The device could not be restarted: {0}. Restart it from the Start menu."),
+        ["restart.demo"] = ("في وضع التجربة لا يُعاد تشغيل الجهاز.", "Demo mode does not restart the device."),
+        ["account.other"] = ("تعمل الأداة بحساب {0}، والجهاز مفتوح بحساب {1}. هذه المهام ستُطبَّق على {0} فقط: {2}. لتصل إلى {1}، شغّل الأداة من حسابه بعد منحه صلاحية المشرف مؤقتًا.",
+            "The tool is running as {0}, but {1} is signed in. These tasks will apply only to {0}: {2}. To reach {1}, run the tool from that account after making it an administrator for now."),
+
         // Task states
         ["state.checking"] = ("جارٍ الفحص", "Checking"),
         ["state.ready"] = ("جاهزة", "Ready"),
@@ -71,6 +85,7 @@ public static class Text
         ["outcome.Skipped"] = ("تم تخطيه", "Skipped"),
         ["outcome.NotRun"] = ("لم يُنفَّذ", "Not run"),
         ["result.ok"] = ("تم التثبيت والتحقق منه", "Installed and verified"),
+        ["result.learned"] = ("تم التثبيت، وحُفظ مسار التحقق للأجهزة القادمة", "Installed; its verification path was saved for the next devices"),
         ["result.okWithCode"] = ("تم التثبيت، لكن المثبّت أعاد الرمز {0}", "Installed, though the installer returned code {0}"),
         ["result.unverified"] = ("انتهى المثبّت دون أخطاء، ولا يوجد مسار للتحقق", "The installer reported no errors; there is no path to verify"),
         ["result.notFound"] = ("انتهى المثبّت، لكن البرنامج غير موجود في: {0}", "The installer finished, but the program is not in: {0}"),
@@ -136,6 +151,10 @@ public static class Text
         ["editor.programs"] = ("البرامج", "Programs"),
         ["editor.groups"] = ("المجموعات", "Groups"),
         ["editor.addProgram"] = ("إضافة برنامج", "Add program"),
+        ["editor.addNew"] = ("إضافة الملفات الجديدة ({0})", "Add new files ({0})"),
+        ["editor.added"] = ("عدد البرامج المضافة: {0}. راجع المجموعات والخيارات ثم احفظ.", "Programs added: {0}. Review the groups and options, then save."),
+        ["editor.inGroups"] = ("يظهر في المجموعات", "Shown in groups"),
+        ["editor.fileHint"] = ("الرمز * يغني عن رقم الإصدار، فتُستخدم أحدث نسخة موجودة.", "* stands for the version, so the newest file present is used."),
         ["editor.addGroup"] = ("إضافة مجموعة", "Add group"),
         ["editor.delete"] = ("حذف", "Delete"),
         ["editor.nameEn"] = ("الاسم بالإنجليزية", "Name in English"),
@@ -143,7 +162,7 @@ public static class Text
         ["editor.file"] = ("ملف التثبيت", "Installer file"),
         ["editor.browse"] = ("اختيار…", "Browse…"),
         ["editor.args"] = ("خيارات التثبيت الصامت", "Silent install options"),
-        ["editor.verify"] = ("مسار التحقق (مسار في كل سطر، ويكفي وجود أحدها)", "Verification paths (one per line; any one is enough)"),
+        ["editor.verify"] = ("مسار التحقق (اتركه فارغًا ليُحفظ بعد أول تثبيت)", "Verification path (leave empty to save it after the first install)"),
         ["editor.interactive"] = ("يحتاج وجود الفني", "Needs the technician"),
         ["editor.sensitive"] = ("حساس: لا يدخل في تحديد الكل", "Sensitive: leave out of select all"),
         ["editor.timeout"] = ("المهلة بالدقائق", "Time limit in minutes"),
@@ -170,7 +189,7 @@ public static class Text
         ["detect.guess"] = ("النوع المرجّح: {0}. جرّب التثبيت للتأكد من الخيارات.", "Probably {0}. Try the installation to confirm the options."),
         ["detect.noOptions"] = ("النوع: {0}. لا يحتاج خيارات.", "Type: {0}. No options needed."),
         ["detect.interactive"] = ("{0} لا يدعم التثبيت الصامت، فحُدّد أنه يحتاج وجود الفني.", "{0} has no silent mode, so it was marked as needing the technician."),
-        ["detect.unknown"] = ("لم يُتعرَّف على المثبّت. جرّب أحد الخيارات الشائعة، أو حدد أنه يحتاج وجود الفني.", "This installer was not recognised. Try one of the common options, or mark it as needing the technician."),
+        ["detect.unknown"] = ("لم يُتعرَّف على المثبّت. حُدّد أنه يحتاج وجود الفني. إن وجدت له خيارًا صامتًا فاكتبه وألغِ التحديد.", "This installer was not recognised. It was marked as needing the technician. If you find a silent option, enter it and clear that mark."),
         ["detect.noFile"] = ("الملف غير موجود في setupFiles: {0}", "The file is not in setupFiles: {0}"),
         ["detect.failed"] = ("تعذّرت قراءة الملف: {0}", "The file could not be read: {0}"),
         ["trial.button"] = ("جرّب التثبيت", "Try it"),

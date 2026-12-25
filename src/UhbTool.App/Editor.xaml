@@ -30,6 +30,7 @@
             <Button DockPanel.Dock="Right" Content="{app:T editor.browse}" Click="Browse_Click" Margin="8,0,0,0" />
             <TextBox x:Name="FileBox" Text="{Binding File, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" />
           </DockPanel>
+          <TextBlock Text="{app:T editor.fileHint}" FontSize="13" Margin="0,4,0,0" Foreground="{StaticResource InkSoft}" TextWrapping="Wrap" />
           <Label Style="{StaticResource Field}" Content="{app:T editor.args}" Target="{Binding ElementName=Args}" />
           <TextBox x:Name="Args" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" />
           <WrapPanel Margin="0,10,0,0">
@@ -55,6 +56,10 @@
           <CheckBox Content="{app:T editor.interactive}" IsChecked="{Binding Interactive}" Margin="0,18,0,0" HorizontalAlignment="Left" />
           <CheckBox Content="{app:T editor.sensitive}" IsChecked="{Binding Sensitive}" Margin="0,12,0,0" HorizontalAlignment="Left" />
         </StackPanel>
+        <TextBlock Text="{app:T editor.inGroups}" Foreground="{StaticResource InkSoft}" Margin="0,20,0,6" />
+        <ItemsControl ItemsSource="{Binding Memberships}" Focusable="False">
+          <ItemsControl.ItemTemplate><DataTemplate><CheckBox IsChecked="{Binding Included}" Content="{Binding Group.Label}" Margin="0,5,8,5" HorizontalAlignment="Left" /></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
     </DataTemplate>
 
@@ -79,7 +84,10 @@
         <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{app:T dialog.save}" Click="Save_Click" MinWidth="120" />
         <Button DockPanel.Dock="Right" Content="{app:T dialog.cancel}" IsCancel="True" Click="Cancel_Click" Margin="0,0,10,0" />
         <Button DockPanel.Dock="Left" Style="{StaticResource Quiet}" Content="{app:T password.change}" Click="Password_Click" />
-        <TextBlock x:Name="Problem" Foreground="{StaticResource Bad}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0" />
+        <Grid VerticalAlignment="Center" Margin="12,0">
+          <TextBlock x:Name="Problem" Foreground="{StaticResource Bad}" TextWrapping="Wrap" />
+          <TextBlock x:Name="AddedNote" Foreground="{StaticResource Good}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
       </DockPanel>
     </Border>
     <DockPanel DockPanel.Dock="Left" Width="280" Background="White">
@@ -91,6 +99,7 @@
         <Button x:Name="DeleteButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="{app:T editor.delete}" Click="Delete_Click" />
         <Button x:Name="AddButton" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Click="Add_Click" />
       </DockPanel>
+      <Button x:Name="AddNewButton" DockPanel.Dock="Bottom" Style="{StaticResource Primary}" Margin="12,8,12,0" Click="AddNew_Click" Visibility="Collapsed" />
       <ListBox x:Name="List" ItemContainerStyle="{StaticResource PickItem}" BorderThickness="0" DisplayMemberPath="Label" SelectionChanged="List_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
     </DockPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,24" Focusable="False"><ContentControl x:Name="Form" Focusable="False" /></ScrollViewer>
