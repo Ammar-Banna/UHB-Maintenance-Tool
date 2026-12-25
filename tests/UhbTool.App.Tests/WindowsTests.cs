@@ -83,9 +83,10 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
     [DeviceFact]
     public void Splits_a_virtual_disk_and_keeps_its_files()
     {
-        var image = Path.Combine(_dir, "disk.vhdx");
-        var script = Path.Combine(_dir, "diskpart.txt");
-        File.WriteAllText(script, $"create vdisk file=\"{image}\" maximum=3000 type=expandable\nattach vdisk\nconvert gpt\ncreate partition primary\nformat fs=ntfs quick label=Test\nassign letter=T\n", new System.Text.UnicodeEncoding());
+        // diskpart scripts are not Unicode, so stay out of the Arabic test folder.
+        var image = Path.Combine(Path.GetTempPath(), "uhb-test.vhdx");
+        var script = Path.Combine(Path.GetTempPath(), "uhb-diskpart.txt");
+        File.WriteAllText(script, $"create vdisk file=\"{image}\" maximum=3000 type=expandable\nattach vdisk\nconvert gpt\ncreate partition primary\nformat fs=ntfs quick label=Test\nassign letter=T\n");
         output.WriteLine(WindowsHost.PowerShell($"diskpart /s '{script}' | Out-String"));
         try
         {
@@ -101,8 +102,10 @@ public sealed class WindowsTests(ITestOutputHelper output) : IDisposable
         }
         finally
         {
-            File.WriteAllText(script, $"select vdisk file=\"{image}\"\ndetach vdisk\n", new System.Text.UnicodeEncoding());
+            File.WriteAllText(script, $"select vdisk file=\"{image}\"\ndetach vdisk\n");
             WindowsHost.PowerShell($"diskpart /s '{script}' | Out-String");
+            File.Delete(script);
+            File.Delete(image);
         }
     }
 

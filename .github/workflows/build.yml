@@ -21,8 +21,6 @@ jobs:
         env:
           UHB_DEVICE_TESTS: "1" # the runner is thrown away afterwards
   app:
-    permissions:
-      contents: write
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -47,16 +45,6 @@ jobs:
             Get-WinEvent -LogName Application -MaxEvents 5 | Format-List Message
             throw "Screenshots are missing (exit code $($p.ExitCode))"
           }
-      - name: Save screenshots to the branch (temporary)
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force docs/screenshots | Out-Null
-          Copy-Item screenshots/*.png docs/screenshots/
-          git config user.name github-actions
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add docs/screenshots
-          git commit -m "Update screenshots"
-          git push origin HEAD:${{ github.ref_name }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

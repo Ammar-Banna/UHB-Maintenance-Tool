@@ -25,27 +25,27 @@
 ### Task 1: Catalogue
 **Files:** `src/UhbTool.Core/{Models,CatalogStore}.cs`, `default-catalog.json`; test `CatalogTests.cs`
 **Produces:** `Catalog{Programs,Groups}`, `ProgramDef`, `InstallStep`, `GroupDef`, `CatalogStore.Load()/Save()`
-- [ ] Tests: default has 3 groups with every old task; round trip; corrupt file falls back to backup; validation rejects duplicates and unknown references
-- [ ] Implement, pass, commit
+- [x] Tests: default has 3 groups with every old task; round trip; corrupt file falls back to backup; validation rejects duplicates and unknown references
+- [x] Implement, pass, commit
 
 ### Task 2: Engine
 **Files:** `src/UhbTool.Core/{Host,CommandBuilder,TaskInspector,RunEngine}.cs`; test `EngineTests.cs`
 **Produces:** `IHost`, `IBuiltInAction`, `CommandBuilder.Build(step, path)`, `TaskInspector.Inspect(program)`, `RunEngine.RunAsync(programs, inputs, progress, control)`
-- [ ] Tests: MSI/EXE/PS1 commands with spaces; skip installed; failure continues; exit codes; late verification; timeout; stop after current; stop now; ordering; optional step
-- [ ] Implement, pass, commit
+- [x] Tests: MSI/EXE/PS1 commands with spaces; skip installed; failure continues; exit codes; late verification; timeout; stop after current; stop now; ordering; optional step
+- [x] Implement, pass, commit
 
 ### Task 3: Disk plan, password, text, report
 **Files:** `src/UhbTool.Core/{DiskPlan,PasswordHash,Text,Report}.cs`; tests of the same names
-- [ ] Tests: size tiers 256/512/1000 GB; refusal cases; hash verify; same keys in both languages; HTML escaping
-- [ ] Implement, pass, commit
+- [x] Tests: size tiers 256/512/1000 GB; refusal cases; hash verify; same keys in both languages; HTML escaping
+- [x] Implement, pass, commit
 
 ### Task 4: Windows services
 **Files:** `src/UhbTool.App/Services/*`
-- [ ] `WindowsHost`, built-in actions (admin user, settings, disk, desktop, boot logo), `DemoHost`; build; commit
+- [x] `WindowsHost`, built-in actions (admin user, settings, disk, desktop, boot logo), `DemoHost`; build; commit
 
 ### Task 5: Interface
 **Files:** `src/UhbTool.App/{MainWindow,Dialogs,Editor}*`
-- [ ] Groups, review, live run, results, editor, both languages; screenshots reviewed; commit
+- [x] Groups, review, live run, results, editor, both languages; screenshots reviewed; commit
 
 ### Task 6: Delivery
-- [ ] CI builds, tests, captures screenshots and publishes the app; README; remove old scripts; commit
+- [x] CI builds, tests, captures screenshots and publishes the app; README; remove old scripts; commit

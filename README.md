@@ -4,6 +4,12 @@
 
 A portable Windows app that prepares University of Hafr Al Batin devices. It installs software by group, applies settings, verifies the result and saves a report per device. Arabic and English.
 
+![مراجعة المهام قبل البدء](docs/screenshots/ar-review.png)
+
+| أثناء التنفيذ | النتيجة |
+|---|---|
+| ![](docs/screenshots/ar-running.png) | ![](docs/screenshots/ar-done.png) |
+
 ## الاستخدام
 
 1. نزّل `UHB-Maintenance-Tool` من آخر تشغيل ناجح في صفحة **Actions**، وفك الضغط على الفلاش.
