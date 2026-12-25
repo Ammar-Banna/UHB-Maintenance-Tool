@@ -34,144 +34,6 @@
       "interactive": true
     },
     {
-      "id": "acrobat-9-pro",
-      "name": "Acrobat 9 PRO",
-      "steps": [
-        {
-          "file": "Adobe Acrobat 9 Pro\\AcroPro.msi",
-          "arguments": "/qn /norestart"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Adobe\\Acrobat 9.0\\Acrobat\\Acrobat.exe"
-      ]
-    },
-    {
-      "id": "acrobat-reader",
-      "name": "Acrobat Reader",
-      "steps": [
-        {
-          "file": "AcroRdrDC1902120058_en_US.exe",
-          "arguments": "/sAll /rs /rps /msi EULA_ACCEPT=YES"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Adobe\\Acrobat Reader DC\\Reader\\AcroRd32.exe",
-        "%ProgramFiles%\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe"
-      ]
-    },
-    {
-      "id": "anyconnect",
-      "name": "AnyConnect",
-      "steps": [
-        {
-          "file": "anyconnect-win-4.10.05095-core-vpn-predeploy-k9.msi",
-          "arguments": "/qn /norestart"
-        },
-        {
-          "file": "anyconnect-win-4.10.05095-iseposture-predeploy-k9.msi",
-          "arguments": "/qn /norestart"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Cisco\\Cisco AnyConnect Secure Mobility Client\\vpnui.exe"
-      ]
-    },
-    {
-      "id": "azure-data-studio",
-      "name": "Azure Data Studio",
-      "steps": [
-        {
-          "file": "SSMS-Setup-ENU.exe",
-          "arguments": "/install /quiet /norestart"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Azure Data Studio\\azuredatastudio.exe"
-      ],
-      "timeoutMinutes": 120
-    },
-    {
-      "id": "dev-cpp",
-      "name": "Dev-Cpp",
-      "steps": [
-        {
-          "file": "Dev-Cpp 5.11 TDM-GCC 4.9.2 Setup.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Dev-Cpp\\devcpp.exe"
-      ]
-    },
-    {
-      "id": "dropbox",
-      "name": "Dropbox",
-      "steps": [
-        {
-          "file": "DropboxInstaller.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Dropbox\\Client\\Dropbox.exe",
-        "%ProgramFiles%\\Dropbox\\Client\\Dropbox.exe"
-      ]
-    },
-    {
-      "id": "dynamic-web-twain",
-      "name": "Dynamic Web TWAIN",
-      "steps": [
-        {
-          "file": "DynamicWebTWAINHTML5Edition.exe"
-        }
-      ],
-      "verify": [
-        "%SystemRoot%\\SysWOW64\\Dynamsoft\\DynamicWebTwain"
-      ],
-      "interactive": true
-    },
-    {
-      "id": "eclipse",
-      "name": "Eclipse",
-      "steps": [
-        {
-          "file": "eclipse-java-2025-06-R-win32-x86_64.zip",
-          "extractTo": "%ProgramFiles%",
-          "shortcut": "%ProgramFiles%\\eclipse\\eclipse.exe"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\eclipse\\eclipse.exe"
-      ]
-    },
-    {
-      "id": "firefox",
-      "name": "Firefox",
-      "steps": [
-        {
-          "file": "Firefox Installer.exe",
-          "arguments": "msi -quiet"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Mozilla Firefox\\firefox.exe"
-      ]
-    },
-    {
-      "id": "ftk-imager",
-      "name": "FTK Imager",
-      "steps": [
-        {
-          "file": "AccessData_FTK_Imager_4.7.1.exe",
-          "arguments": "/S /v\"/qn\""
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\AccessData\\FTK Imager\\FTK Imager.exe"
-      ]
-    },
-    {
       "id": "google-chrome",
       "name": "Google Chrome",
       "steps": [
@@ -185,332 +47,16 @@
       ]
     },
     {
-      "id": "google-drive",
-      "name": "Google Drive",
-      "steps": [
-        {
-          "file": "GoogleDriveSetup.exe",
-          "arguments": "/install /quiet"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Google\\Drive File Stream\\*\\GoogleDriveFS.exe"
-      ]
-    },
-    {
-      "id": "icloud",
-      "name": "iCloud",
-      "steps": [
-        {
-          "file": "iCloudSetup\\Bonjour.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        },
-        {
-          "file": "iCloudSetup\\Bonjour64.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        },
-        {
-          "file": "iCloudSetup\\AppleApplicationSupport.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        },
-        {
-          "file": "iCloudSetup\\AppleApplicationSupport64.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        },
-        {
-          "file": "iCloudSetup\\AppleSoftwareUpdate.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        },
-        {
-          "file": "iCloudSetup\\iCloud.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        },
-        {
-          "file": "iCloudSetup\\iCloud64.msi",
-          "arguments": "/quiet /norestart",
-          "optional": true
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Common Files\\Apple\\Internet Services\\iCloud.exe"
-      ]
-    },
-    {
-      "id": "itunes",
-      "name": "iTunes",
-      "steps": [
-        {
-          "file": "iTunes64Setup.exe",
-          "arguments": "/quiet"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\iTunes\\iTunes.exe"
-      ]
-    },
-    {
-      "id": "java-jdk-17",
-      "name": "Java JDK 17",
-      "steps": [
-        {
-          "file": "jdk-17_windows-x64_bin.exe",
-          "arguments": "/s"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Java\\jdk-17*\\bin\\java.exe"
-      ]
-    },
-    {
-      "id": "java-jre-8",
-      "name": "Java JRE 8",
-      "steps": [
-        {
-          "file": "JavaSetup8u241.exe",
-          "arguments": "/s"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\Java\\jre1.8.0_241\\bin\\java.exe"
-      ]
-    },
-    {
-      "id": "microsoft-office",
-      "name": "Microsoft Office",
-      "steps": [
-        {
-          "file": "OfficeSetupen.exe"
-        },
-        {
-          "file": "OfficeSetupar.exe"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
-        "%ProgramFiles(x86)%\\Microsoft Office\\root\\Office16\\WINWORD.EXE"
-      ],
-      "interactive": true,
-      "timeoutMinutes": 180
-    },
-    {
-      "id": "mysql",
-      "name": "MySQL",
-      "steps": [
-        {
-          "file": "mysql-installer-web-community-8.0.26.0.msi",
-          "arguments": "/qn /norestart"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\MySQL\\MySQL Installer for Windows\\MySQLInstaller.exe",
-        "%ProgramFiles%\\MySQL\\MySQL Server*\\bin\\mysqld.exe"
-      ]
-    },
-    {
       "id": "notepadpp",
       "name": "Notepad++",
       "steps": [
         {
-          "file": "npp.8.1.4.Installer.x64.exe",
+          "file": "npp.*.Installer.x64.exe",
           "arguments": "/S"
         }
       ],
       "verify": [
         "%ProgramFiles%\\Notepad++\\notepad++.exe"
-      ]
-    },
-    {
-      "id": "packet-tracer",
-      "name": "Packet Tracer",
-      "steps": [
-        {
-          "file": "PacketTracer-7.3.1-win64-setup.exe",
-          "arguments": "/silent /norestart"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Cisco Packet Tracer 7.3.1\\bin\\PacketTracer7.exe"
-      ]
-    },
-    {
-      "id": "pycharm",
-      "name": "PyCharm",
-      "steps": [
-        {
-          "file": "pycharm-community-2021.3.1.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\JetBrains\\PyCharm Community Edition 2021.3.1\\bin\\pycharm64.exe",
-        "%ProgramFiles(x86)%\\JetBrains\\PyCharm Community Edition 2021.3.1\\bin\\pycharm64.exe"
-      ]
-    },
-    {
-      "id": "python",
-      "name": "Python",
-      "steps": [
-        {
-          "file": "python-3.9.7-amd64.exe",
-          "arguments": "/quiet InstallAllUsers=1 PrependPath=1"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Python39\\python.exe"
-      ]
-    },
-    {
-      "id": "r",
-      "name": "R",
-      "steps": [
-        {
-          "file": "R-4.1.2-win.exe",
-          "arguments": "/silent"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\R\\R-*\\bin\\R.exe"
-      ]
-    },
-    {
-      "id": "rstudio",
-      "name": "RStudio",
-      "steps": [
-        {
-          "file": "RStudio-2021.09.1-372.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\RStudio\\bin\\rstudio.exe",
-        "%ProgramFiles%\\RStudio\\rstudio.exe"
-      ]
-    },
-    {
-      "id": "spss-20",
-      "name": "SPSS 20",
-      "steps": [
-        {
-          "file": "SPSS20\\IBM SPSS Statistics 20.msi",
-          "arguments": "/qn /norestart LICENSE_ACCEPTED=TRUE"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\IBM\\SPSS\\Statistics\\20\\stats.exe"
-      ]
-    },
-    {
-      "id": "sql-server",
-      "name": "SQL Server",
-      "steps": [
-        {
-          "file": "SQL2022-SSEI-Expr.exe",
-          "arguments": "/Q /ACTION=Install /IACCEPTSQLSERVERLICENSETERMS"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Microsoft SQL Server\\MSSQL*\\MSSQL\\Binn\\sqlservr.exe"
-      ],
-      "timeoutMinutes": 180
-    },
-    {
-      "id": "tableau-public",
-      "name": "Tableau Public",
-      "steps": [
-        {
-          "file": "TableauPublicDesktop-64bit-2023-2-0.exe",
-          "arguments": "/quiet /norestart ACCEPTEULA=1"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Tableau\\Tableau Public*\\bin\\tabpublic.exe"
-      ]
-    },
-    {
-      "id": "timetables",
-      "name": "TimeTables",
-      "steps": [
-        {
-          "file": "aScTimeTables.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "C:\\TimeTables"
-      ],
-      "interactive": true
-    },
-    {
-      "id": "typing-master",
-      "name": "Typing Master",
-      "steps": [
-        {
-          "file": "TypingMaster10demo.exe",
-          "arguments": "/VERYSILENT"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles(x86)%\\TypingMaster10"
-      ]
-    },
-    {
-      "id": "virtualbox",
-      "name": "VirtualBox",
-      "steps": [
-        {
-          "file": "VirtualBox-7.0.10-158379-Win.exe",
-          "arguments": "-silent --msiparams \"INSTALLDIR=\\\"C:\\Program Files\\Oracle\\VirtualBox\\\"\""
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Oracle\\VirtualBox\\VirtualBox.exe"
-      ]
-    },
-    {
-      "id": "visual-paradigm",
-      "name": "Visual Paradigm",
-      "steps": [
-        {
-          "file": "Visual_Paradigm_CE_16_3_20210827_Win64.exe",
-          "arguments": "-q -dir \"C:\\Program Files\\VisualParadigm\""
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\VisualParadigm\\bin\\Visual Paradigm.exe"
-      ]
-    },
-    {
-      "id": "visual-studio-community",
-      "name": "Visual Studio Community",
-      "steps": [
-        {
-          "file": "vs_community__50541366.1623939085.exe",
-          "arguments": "--quiet --wait --norestart"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\devenv.exe",
-        "%ProgramFiles(x86)%\\Microsoft Visual Studio\\2019\\Community\\Common7\\IDE\\devenv.exe"
-      ],
-      "timeoutMinutes": 240
-    },
-    {
-      "id": "vs-code",
-      "name": "VS Code",
-      "steps": [
-        {
-          "file": "VSCodeUserSetup-x64-1.102.0.exe",
-          "arguments": "/VERYSILENT /MERGETASKS=!runcode"
-        }
-      ],
-      "verify": [
-        "%LocalAppData%\\Programs\\Microsoft VS Code\\Code.exe"
       ]
     },
     {
@@ -528,69 +74,19 @@
       ]
     },
     {
-      "id": "weka",
-      "name": "Weka",
+      "id": "microsoft-office",
+      "name": "Microsoft Office",
       "steps": [
         {
-          "file": "weka-3-8-6-azul-zulu-windows.exe",
-          "arguments": "/S"
+          "file": "OfficeSetup.exe"
         }
       ],
       "verify": [
-        "%ProgramFiles%\\Weka-3-8-6\\weka.jar"
-      ]
-    },
-    {
-      "id": "whatsapp",
-      "name": "WhatsApp",
-      "steps": [
-        {
-          "wingetId": "9NKSQGP7F2NH"
-        }
+        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+        "%ProgramFiles(x86)%\\Microsoft Office\\root\\Office16\\WINWORD.EXE"
       ],
-      "verify": [
-        "appx:WhatsAppDesktop"
-      ]
-    },
-    {
-      "id": "winrar",
-      "name": "WinRAR",
-      "steps": [
-        {
-          "file": "winrar-x64-571.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\WinRAR\\WinRAR.exe"
-      ]
-    },
-    {
-      "id": "wireshark",
-      "name": "Wireshark",
-      "steps": [
-        {
-          "file": "Wireshark-win64.exe",
-          "arguments": "/S"
-        }
-      ],
-      "verify": [
-        "%ProgramFiles%\\Wireshark\\Wireshark.exe"
-      ]
-    },
-    {
-      "id": "zoom",
-      "name": "Zoom",
-      "steps": [
-        {
-          "file": "ZoomInstaller.exe",
-          "arguments": "/quiet"
-        }
-      ],
-      "verify": [
-        "%AppData%\\Zoom\\bin\\Zoom.exe",
-        "%ProgramFiles%\\Zoom\\bin\\Zoom.exe"
-      ]
+      "interactive": true,
+      "timeoutMinutes": 180
     }
   ],
   "groups": [
@@ -601,24 +97,13 @@
       "programs": [
         "add-admin-user",
         "system-settings",
-        "acrobat-reader",
-        "anyconnect",
-        "dropbox",
-        "dynamic-web-twain",
-        "firefox",
         "google-chrome",
-        "google-drive",
-        "icloud",
-        "itunes",
-        "java-jre-8",
-        "microsoft-office",
+        "notepadpp",
         "webex",
-        "whatsapp",
-        "winrar",
-        "zoom",
+        "microsoft-office",
         "desktop-cleanup",
-        "shrink-disk",
-        "boot-logo"
+        "boot-logo",
+        "shrink-disk"
       ]
     },
     {
@@ -628,26 +113,13 @@
       "programs": [
         "add-admin-user",
         "system-settings",
-        "acrobat-9-pro",
-        "anyconnect",
-        "dropbox",
-        "dynamic-web-twain",
-        "firefox",
         "google-chrome",
-        "google-drive",
-        "icloud",
-        "itunes",
-        "java-jre-8",
-        "microsoft-office",
-        "spss-20",
-        "timetables",
+        "notepadpp",
         "webex",
-        "whatsapp",
-        "winrar",
-        "zoom",
+        "microsoft-office",
         "desktop-cleanup",
-        "shrink-disk",
-        "boot-logo"
+        "boot-logo",
+        "shrink-disk"
       ]
     },
     {
@@ -656,30 +128,11 @@
       "nameAr": "أجهزة المعامل",
       "programs": [
         "add-admin-user",
-        "azure-data-studio",
-        "dev-cpp",
-        "eclipse",
-        "ftk-imager",
-        "java-jdk-17",
-        "mysql",
+        "google-chrome",
         "notepadpp",
-        "packet-tracer",
-        "pycharm",
-        "python",
-        "r",
-        "rstudio",
-        "sql-server",
-        "tableau-public",
-        "typing-master",
-        "virtualbox",
-        "visual-paradigm",
-        "vs-code",
-        "visual-studio-community",
-        "weka",
-        "wireshark",
         "desktop-cleanup",
-        "shrink-disk",
-        "boot-logo"
+        "boot-logo",
+        "shrink-disk"
       ]
     }
   ]

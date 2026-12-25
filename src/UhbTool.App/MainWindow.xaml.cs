@@ -136,7 +136,7 @@ public partial class MainWindow : Window
     private void Manage_Click(object sender, RoutedEventArgs e)
     {
         if (!Unlock()) return;
-        if (new Editor(_services) { Owner = this }.ShowDialog() == true) Model.ReloadCatalog();
+        if (new Editor(_services, Model.Group?.Group.Id) { Owner = this }.ShowDialog() == true) Model.ReloadCatalog();
     }
 
     private bool Unlock()

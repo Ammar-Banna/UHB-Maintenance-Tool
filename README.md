@@ -1,8 +1,8 @@
 # UHB Maintenance Tool
 
-أداة محمولة لتجهيز أجهزة جامعة حفر الباطن (الموظفين، اللابتوبات، المعامل): تثبّت البرامج، وتضبط النظام، وتتحقق من النتيجة، وتحفظ تقريرًا لكل جهاز. تعمل بالعربية والإنجليزية، من الفلاش مباشرة وبدون تثبيت.
+أداة محمولة لتجهيز أجهزة جامعة حفر الباطن: الموظفين واللابتوبات والمعامل. تثبّت البرامج، وتضبط النظام، وتتحقق من النتيجة، وتحفظ تقريرًا لكل جهاز. تعمل بالعربية والإنجليزية، من الفلاش مباشرة وبدون تثبيت.
 
-A portable Windows app that prepares University of Hafr Al Batin devices. It installs software by group, applies settings, verifies the result and saves a report per device. Arabic and English.
+> **برنامج خاص بجامعة حفر الباطن، للاستخدام الداخلي فقط.** ليس مفتوح المصدر، ولا يُسمح بنسخه أو نشره أو استخدامه خارج الجامعة دون إذنها.
 
 ![مراجعة المهام قبل البدء](docs/screenshots/ar-review.png)
 
@@ -10,33 +10,54 @@ A portable Windows app that prepares University of Hafr Al Batin devices. It ins
 |---|---|
 | ![](docs/screenshots/ar-running.png) | ![](docs/screenshots/ar-done.png) |
 
-## الاستخدام
+## البدء
 
 1. نزّل `UHB-Maintenance-Tool` من آخر تشغيل ناجح في صفحة **Actions**، وفك الضغط على الفلاش.
-2. انسخ ملفات التثبيت إلى `data\setupFiles` بأسمائها السابقة نفسها. الأداة تعرض اسم أي ملف ناقص.
-3. شغّل `UHB Maintenance Tool.exe`، واختر المجموعة. المهام الجاهزة تُحدَّد تلقائيًا ما عدا الحساسة، فراجعها ثم ابدأ.
+2. أضف برامجك كما في القسم التالي. الأداة لا تأتي بأي ملفات تثبيت.
+3. شغّل `UHB Maintenance Tool.exe` واختر المجموعة. المهام الجاهزة تُحدَّد تلقائيًا ما عدا الحساسة، فراجعها ثم ابدأ.
 
-| المجلد | محتواه |
-|---|---|
-| `data\setupFiles` | ملفات التثبيت |
-| `data\bootLogo` | محتويات [HackBGRT](https://github.com/Metabolix/HackBGRT)، لشعار الإقلاع فقط |
-| `data\catalog.json` | البرامج والمجموعات، ويُنشأ عند أول حفظ من «إدارة البرامج» |
-| `data\settings.json` | اللغة وبصمة كلمة المرور |
-| `data\reports` | تقارير الأجهزة |
+## إضافة البرامج
 
-**إضافة برنامج:** افتح «إدارة البرامج»، واختر ملف التثبيت، فتتعرف الأداة على نوعه وتعبّئ خيارات التثبيت الصامت. زر «جرّب التثبيت» يثبّته فعليًا على جهازك للتأكد، ويعبّئ مسار التحقق.
+القائمة الأولى فيها أربعة برامج كنماذج فقط: Chrome و++Notepad وWebex وOffice. عدّلها أو احذفها كما تشاء.
+
+1. انسخ ملفات التثبيت إلى `data\setupFiles`، مهما كان عددها.
+2. افتح **إدارة البرامج**، واضغط **إضافة الملفات الجديدة**.
+3. راجع المجموعات والخيارات التي عبّأتها الأداة، ثم احفظ.
 
 ![إدارة البرامج](docs/screenshots/ar-editor.png)
 
-**مسار التحقق:** اكتب مسار ملف تشغيل البرنامج، لا مجلده، لأن التثبيت المتعثر قد يترك المجلد. الرمز `*` يغني عن رقم الإصدار، مثل `%ProgramFiles%\R\R-*\bin\R.exe`.
+| الحالة | ما تفعله الأداة |
+|---|---|
+| خيارات التثبيت الصامت | تتعرف على نوع المثبّت وتعبّئها |
+| مثبّت غير معروف | تضعه مع المهام التي تحتاج وجود الفني |
+| نسخة أحدث من برنامج مضاف | ضع الملف الجديد في المجلد فقط. الرمز `*` في اسم الملف يغني عن رقم الإصدار |
+| مسار التحقق | تحفظه بعد أول تثبيت ناجح، فتتخطى البرنامج حيث يكون مثبّتًا |
 
-**تجربة بلا مخاطر:** شغّل الأداة بالخيار `--demo`، فتحاكي كل شيء دون تغيير الجهاز.
+الأنواع المدعومة: exe وmsi وmsp وmsu وmsix وappx وps1 وbat وcmd وreg. ويمكن إضافة zip بتعديل `data\catalog.json`.
+
+> زر **جرّب التثبيت** يثبّت البرنامج فعليًا على جهازك. جرّب به كل برنامج جديد قبل اعتماده.
+
+## المهام المدمجة
+
+حساب المشرف Admin، وإعدادات النظام، وترتيب سطح المكتب، وتقسيم القرص (BackupDrive)، وشعار الجامعة عند الإقلاع. المهمتان الأخيرتان حساستان، فلا تُحدَّدان تلقائيًا.
+
+## الملفات
+
+| المسار | محتواه |
+|---|---|
+| `data\setupFiles` | ملفات التثبيت |
+| `data\bootLogo` | محتويات [HackBGRT](https://github.com/Metabolix/HackBGRT)، لشعار الإقلاع فقط |
+| `data\catalog.json` | البرامج والمجموعات، ويُنشأ عند أول حفظ |
+| `data\settings.json` | اللغة وبصمة كلمة المرور |
+| `data\reports` | تقارير الأجهزة |
+
+**للتجربة دون تغيير الجهاز:** شغّل الأداة بالخيار `--demo`.
 
 **نسيت كلمة مرور الأداة؟** احذف `data\settings.json` وعيّن كلمة جديدة. هي تمنع التعديل بالخطأ، ولا تحمي ممن يستطيع تعديل ملفات الفلاش.
 
-## Development
+## للمطورين
 
-Requires the .NET 10 SDK. Core logic builds and tests on any system; the app runs on Windows 10/11 x64.
+يتطلب .NET 10 SDK. الجزء الأساسي يُبنى ويُختبر على أي نظام، والواجهة تعمل على Windows 10/11 x64.
 
 ```
 dotnet test tests/UhbTool.Core.Tests
@@ -44,12 +65,16 @@ dotnet run --project src/UhbTool.App -- --demo
 dotnet publish src/UhbTool.App -c Release -o dist
 ```
 
-| Path | Purpose |
+| المسار | الغرض |
 |---|---|
-| `src/UhbTool.Core` | Catalogue, run engine, disk planning, reports, all text |
-| `src/UhbTool.App` | WPF interface and Windows actions |
-| `tests` | Core tests, and Windows tests that run in CI |
+| `src/UhbTool.Core` | القائمة، ومحرك التنفيذ، والتعرف على المثبّتات، والتقارير، وكل النصوص |
+| `src/UhbTool.App` | الواجهة ومهام ويندوز |
+| `tests` | اختبارات الجزء الأساسي، واختبارات ويندوز التي تعمل في CI |
 
-Installer types and known products are listed at the top of `src/UhbTool.Core/InstallerDetector.cs`. To check them against real downloads, run the Build workflow by hand or put `[installers]` in a commit message.
+- أنواع المثبّتات المعروفة: `src/UhbTool.Core/InstallerDetector.cs`
+- النماذج الأولى: `src/UhbTool.Core/default-catalog.json`
+- النصوص باللغتين: `src/UhbTool.Core/Text.cs`
 
-To add a language string, edit `src/UhbTool.Core/Text.cs`. The default programs are in `src/UhbTool.Core/default-catalog.json`.
+لاختبار التعرف والتثبيت على برامج حقيقية، شغّل Build يدويًا أو ضع `[installers]` في رسالة الـ commit.
+
+خط IBM Plex Sans Arabic المرفق ملك لأصحابه، ورخصته محفوظة بجانبه.

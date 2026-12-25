@@ -4,7 +4,11 @@ namespace UhbTool.Core;
 
 public enum Outcome { Succeeded, Skipped, Failed, NotRun }
 
-public sealed record TaskResult(ProgramDef Program, Outcome Outcome, Msg Detail, TimeSpan Duration, bool RestartNeeded = false);
+public sealed record TaskResult(ProgramDef Program, Outcome Outcome, Msg Detail, TimeSpan Duration, bool RestartNeeded = false)
+{
+    /// <summary>Where a program without a verification path was found after installing, to be remembered.</summary>
+    public string? LearnedPath { get; init; }
+}
 
 /// <summary>Result is null while the task is running.</summary>
 public sealed record RunEvent(ProgramDef Program, int Index, int Total, Msg Activity, TaskResult? Result = null);
@@ -26,11 +30,12 @@ public sealed class RunEngine(IHost host, IReadOnlyDictionary<string, IBuiltInAc
 {
     /// <summary>Some installers exit while a child process is still working.</summary>
     public TimeSpan VerifyWait { get; init; } = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan LearnWait = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 
-    /// <summary>Tasks that need the technician first, disk partitioning last.</summary>
+    /// <summary>Tasks that need the technician first; then installers; then the desktop, which tidies up after them; disk partitioning last.</summary>
     public static List<ProgramDef> Order(IEnumerable<ProgramDef> programs) =>
-        programs.OrderBy(p => p.Interactive ? 0 : p.Sensitive ? 2 : 1).ToList();
+        programs.OrderBy(p => p.Interactive ? 0 : p.Sensitive ? 3 : p.Action == "desktop" ? 2 : 1).ToList();
 
     public async Task<List<TaskResult>> RunAsync(IEnumerable<ProgramDef> programs, RunInputs inputs, Action<RunEvent> report, RunControl control)
     {
@@ -74,6 +79,7 @@ public sealed class RunEngine(IHost host, IReadOnlyDictionary<string, IBuiltInAc
                 return Done(action.Ok ? Outcome.Succeeded : Outcome.Failed, action.Detail, action.RestartNeeded);
             }
 
+            var newProgram = program.Verify.Count == 0 ? host.WatchForNewProgram() : null;
             var restart = false;
             int? oddCode = null;
             foreach (var step in program.Steps)
@@ -99,6 +105,8 @@ public sealed class RunEngine(IHost host, IReadOnlyDictionary<string, IBuiltInAc
                 else if (code != 0) oddCode = code;
             }
 
+            if (newProgram is not null && await FindAsync(newProgram, limit.Token) is { } learned)
+                return Done(Outcome.Succeeded, oddCode is { } note ? new("result.okWithCode", note) : new("result.learned"), restart) with { LearnedPath = learned };
             if (program.Verify.Count == 0)
                 return oddCode is { } c ? Done(Outcome.Failed, new("result.exitCode", c), restart) : Done(Outcome.Succeeded, new("result.unverified"), restart);
 
@@ -120,6 +128,16 @@ public sealed class RunEngine(IHost host, IReadOnlyDictionary<string, IBuiltInAc
         {
             // One broken installer must not end the whole run.
             return Done(Outcome.Failed, new("result.error", e.Message));
+        }
+    }
+
+    private async Task<string?> FindAsync(Func<string?> newProgram, CancellationToken cancel)
+    {
+        for (var waited = TimeSpan.Zero; ; waited += PollInterval)
+        {
+            if (newProgram() is { } path) return path;
+            if (waited >= LearnWait) return null;
+            await host.DelayAsync(PollInterval, cancel);
         }
     }
 

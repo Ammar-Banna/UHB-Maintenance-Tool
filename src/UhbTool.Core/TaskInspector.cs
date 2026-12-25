@@ -7,8 +7,7 @@ public sealed record Inspection(TaskState State, Msg Detail);
 /// <summary>Works out what would happen to a task before anything runs.</summary>
 public sealed class TaskInspector(IHost host, IReadOnlyDictionary<string, IBuiltInAction> actions, string setupFolder)
 {
-    public string FullPath(string file) =>
-        Path.Combine(setupFolder, file.Replace('\\', Path.DirectorySeparatorChar));
+    public string FullPath(string file) => SetupFiles.Resolve(setupFolder, file);
 
     public bool IsInstalled(ProgramDef program) => program.Verify.Any(host.IsPresent);
 

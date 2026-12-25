@@ -6,11 +6,12 @@ namespace UhbTool.App.Services;
 /// <summary>Pretends to install. Touches nothing on the device.</summary>
 public sealed class DemoHost : IHost
 {
-    private readonly HashSet<string> _present = [@"%ProgramFiles%\Google\Chrome\Application\chrome.exe", @"%ProgramFiles%\WinRAR\WinRAR.exe"];
+    private readonly HashSet<string> _present = [@"%ProgramFiles%\Google\Chrome\Application\chrome.exe"];
     public TimeSpan Pace { get; set; } = TimeSpan.FromSeconds(1.5);
 
     public bool FileExists(string path) => !path.EndsWith("webexapp.msi", StringComparison.OrdinalIgnoreCase);
     public bool IsPresent(string verifyPath) => _present.Contains(verifyPath);
+    public Func<string?> WatchForNewProgram() => () => null;
     public Catalog Catalog { get; set; } = new();
 
     public async Task<int> RunAsync(Command command, CancellationToken cancel)
@@ -18,9 +19,9 @@ public sealed class DemoHost : IHost
         await Task.Delay(Pace, cancel);
         var program = Catalog.Programs.FirstOrDefault(p => p.Steps.Any(s => (command.FileName + command.Arguments).Contains(s.WingetId ?? s.File)));
         if (program is null) return 0;
-        if (program.Id is "itunes" or "mysql") return 1603;
+        if (program.Id is "notepadpp") return 1603;
         _present.UnionWith(program.Verify);
-        return program.Id is "anyconnect" or "sql-server" ? 3010 : 0;
+        return program.Id is "microsoft-office" ? 3010 : 0;
     }
 
     public async Task ExtractZipAsync(string zip, string destination, CancellationToken cancel)

@@ -10,6 +10,8 @@ public interface IHost
     bool IsPresent(string verifyPath);
     /// <summary>Runs a program to completion and returns its exit code. Cancelling kills it and its children.</summary>
     Task<int> RunAsync(Command command, CancellationToken cancel);
+    /// <summary>Notes what is installed now. The returned function gives the verification path of a program added since, or null.</summary>
+    Func<string?> WatchForNewProgram();
     Task ExtractZipAsync(string zip, string destination, CancellationToken cancel);
     void CreateDesktopShortcut(string target, string name);
     Task DelayAsync(TimeSpan time, CancellationToken cancel);

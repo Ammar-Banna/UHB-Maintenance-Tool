@@ -29,14 +29,12 @@ public sealed class PathTests : IDisposable
         Assert.False(PathProbe.Exists(_dir + "\\missing\\*\\R.exe"));
     }
 
-    [Fact]
-    public void Catalogue_checks_program_files_except_where_the_file_is_unknown()
-    {
-        var folders = CatalogStore.Default().Programs.Where(p => p.Verify.Any(v => !v.StartsWith("appx:") && Path.GetExtension(v).ToLowerInvariant() is not (".exe" or ".jar"))).Select(p => p.Id);
-        Assert.Equal(["dynamic-web-twain", "timetables", "typing-master", "webex"], folders);
-    }
-
-    [Fact]
-    public void Knows_which_tasks_affect_only_one_account() =>
-        Assert.Equal(["system-settings", "desktop-cleanup", "vs-code", "whatsapp", "zoom"], CatalogStore.Default().Programs.Where(p => p.PerUser).Select(p => p.Id));
+    [Theory]
+    [InlineData("%AppData%\\Zoom\\Zoom.exe", null, true)]
+    [InlineData("%ProgramFiles%\\Zoom\\Zoom.exe", null, false)]
+    [InlineData("appx:Any", null, true)]
+    [InlineData("x", "desktop", true)]
+    [InlineData("x", "admin-user", false)]
+    public void Knows_which_tasks_affect_only_one_account(string verify, string? action, bool expected) =>
+        Assert.Equal(expected, new ProgramDef { Verify = [verify], Action = action }.PerUser);
 }

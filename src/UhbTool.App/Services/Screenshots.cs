@@ -28,14 +28,8 @@ public static class Screenshots
             window.Scroller.ScrollToTop();
             await Save(window, "done");
 
-            var editor = new Editor(services);
-            editor.Loaded += (_, _) =>
-            {
-                editor.List.SelectedIndex = 6;
-                var program = (ProgramEdit)editor.List.SelectedItem;
-                program.Arguments = "";
-                program.Apply(new(Certainty.Product, "Adobe Acrobat Reader", "/sAll /rs /rps /msi EULA_ACCEPT=YES"));
-            };
+            var editor = new Editor(services, window.Model.Group.Group.Id);
+            editor.Loaded += async (_, _) => await editor.AddNewFilesAsync();
             await SaveOther(editor, "editor");
             await SaveOther(new Dialog(Loc.Get("disk.title"), Loc.Get("disk.body"), Loc.Get("disk.sizes", 475, 226, 249),
                 Loc.Get("disk.confirm"), Loc.Get("disk.skip"), Loc.Get("dialog.cancel")), "disk");

@@ -93,8 +93,8 @@ public sealed class SystemSettingsAction(IHost host) : IBuiltInAction
     }
 }
 
-/// <summary>Swaps the three Google Docs shortcuts for one Drive shortcut and leaves the Apex One installer on the desktop.</summary>
-public sealed class DesktopAction(string setupFolder) : IBuiltInAction
+/// <summary>Swaps the three Google Docs shortcuts for one Drive shortcut.</summary>
+public sealed class DesktopAction : IBuiltInAction
 {
     public bool IsDone() => false;
     public Msg? Blocker() => null;
@@ -104,14 +104,9 @@ public sealed class DesktopAction(string setupFolder) : IBuiltInAction
         var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         foreach (var name in new[] { "Google Docs", "Google Sheets", "Google Slides" }) File.Delete(Path.Combine(desktop, name + ".lnk"));
 
-        CopyIfPresent(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Google Drive.lnk"));
-        CopyIfPresent(Path.Combine(setupFolder, "apexoneagent.msi"));
+        var drive = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Google Drive.lnk");
+        if (File.Exists(drive)) File.Copy(drive, Path.Combine(desktop, Path.GetFileName(drive)), overwrite: true);
         return new ActionResult(true, new("desktop.done"));
-
-        void CopyIfPresent(string source)
-        {
-            if (File.Exists(source)) File.Copy(source, Path.Combine(desktop, Path.GetFileName(source)), overwrite: true);
-        }
     }, cancel);
 }
 

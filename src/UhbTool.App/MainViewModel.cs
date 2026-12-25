@@ -76,6 +76,7 @@ public sealed class MainViewModel(AppServices services) : Observable
     private TaskRow? _current;
     private int _finished, _total, _checkId;
     private Report? _report;
+    private List<string> _newFiles = [];
 
     public Phase Phase { get; private set; } = Phase.Review;
     public List<GroupItem> Groups { get; private set; } = services.Catalog.Groups.Select(g => new GroupItem(g)).ToList();
@@ -126,6 +127,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         {
             var lines = new List<string>();
             if (_notice is not null) lines.Add(Loc.Get(_notice));
+            if (InReview && _newFiles.Count > 0) lines.Add(Loc.Get("review.newFiles", string.Join(Loc.Instance.Language == "ar" ? "، " : ", ", _newFiles.Take(5)) + (_newFiles.Count > 5 ? " …" : "")));
             if (InDone && _report!.RestartNeeded) lines.Add(Loc.Get("report.restart"));
             if (!InDone && _services.OtherUser is { } other && _rows.Where(r => r.Program.PerUser).Select(r => r.Name).ToList() is { Count: > 0 } affected)
                 lines.Add(Loc.Get("account.other", Environment.UserName, other, string.Join(Loc.Instance.Language == "ar" ? "، " : ", ", affected)));
@@ -184,6 +186,7 @@ public sealed class MainViewModel(AppServices services) : Observable
         ReportPath = null;
         var rows = _rows = _services.Catalog.ProgramsOf(_group.Group).Select(p => new TaskRow(p, this)).ToList();
         BuildSections();
+        _newFiles = _services.NewFiles();
         ChangedAll();
 
         // Reading the disk can take half a minute, so the other tasks do not wait for it.
@@ -247,6 +250,7 @@ public sealed class MainViewModel(AppServices services) : Observable
 
             // Results are the truth; progress events may still be queued.
             for (var i = 0; i < _rows.Count; i++) _rows[i].Result = results[i];
+            _services.Learn(results);
             _finished = _total;
             _report = new(Environment.MachineName, _group!.Name, DateTime.Now, results);
             Phase = Phase.Done;

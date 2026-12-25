@@ -22,6 +22,8 @@ public sealed class WindowsHost : IHost
         return PathProbe.Exists(Environment.ExpandEnvironmentVariables(verifyPath));
     }
 
+    public Func<string?> WatchForNewProgram() => InstalledApps.Watch();
+
     public async Task<int> RunAsync(Command command, CancellationToken cancel)
     {
         using var process = Process.Start(new ProcessStartInfo(command.FileName, command.Arguments)

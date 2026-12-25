@@ -7,24 +7,13 @@ public sealed class CatalogTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, true);
 
     [Fact]
-    public void Default_catalogue_is_valid_and_keeps_every_group()
+    public void Default_catalogue_is_valid_and_ships_only_samples()
     {
         var c = CatalogStore.Default();
         Assert.Null(c.Validate());
         Assert.Equal(["Staff Device", "Laptop", "Lab Device"], c.Groups.Select(g => g.Name));
-        // 18, 20 and 23 tasks in the old tool, plus boot logo and desktop cleanup, which were buttons or hidden.
-        Assert.Equal([20, 22, 25], c.Groups.Select(g => g.Programs.Count));
-    }
-
-    [Fact]
-    public void Risky_tasks_are_sensitive_and_old_mistakes_are_fixed()
-    {
-        var c = CatalogStore.Default();
-        ProgramDef P(string id) => c.Programs.Single(p => p.Id == id);
-        Assert.True(P("shrink-disk").Sensitive);
-        Assert.True(P("boot-logo").Sensitive);
-        Assert.Contains("Python39", P("python").Verify.Single());
-        Assert.StartsWith("-q ", P("visual-paradigm").Steps[0].Arguments);
+        Assert.Equal(["google-chrome", "notepadpp", "webex", "microsoft-office"], c.Programs.Where(p => p.Action is null).Select(p => p.Id));
+        Assert.All(c.Programs.Where(p => p.Action is "shrink-disk" or "boot-logo"), p => Assert.True(p.Sensitive));
     }
 
     [Fact]

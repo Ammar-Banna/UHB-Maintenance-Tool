@@ -37,6 +37,8 @@ public sealed class AppServices
         SettingsStore = new(Path.Combine(data, "settings.json"));
         Settings = SettingsStore.Load();
         _catalog = Store.Load();
+        // Something to try the "add new files" button on.
+        if (demo) File.WriteAllText(Path.Combine(Directory.CreateDirectory(SetupFolder).FullName, "Campus Viewer 2.4.1 x64.msi"), "");
 
         IHost host;
         Dictionary<string, IBuiltInAction> actions;
@@ -60,7 +62,7 @@ public sealed class AppServices
             {
                 ["admin-user"] = new AdminUserAction(),
                 ["system-settings"] = new SystemSettingsAction(host),
-                ["desktop"] = new DesktopAction(SetupFolder),
+                ["desktop"] = new DesktopAction(),
                 ["shrink-disk"] = _disk,
                 ["boot-logo"] = new BootLogoAction(host, Path.Combine(data, "bootLogo")),
             };
@@ -75,6 +77,25 @@ public sealed class AppServices
         private const long GiB = 1L << 30;
         public static readonly DiskPlan Plan = new(475 * GiB, 226 * GiB, 249 * GiB);
         public static long Gb => DiskPlan.Gb(Plan.BackupSize);
+    }
+
+    /// <summary>Installers in setupFiles that no program uses yet.</summary>
+    public List<string> NewFiles(IEnumerable<string>? used = null)
+    {
+        try { return SetupFiles.NotAdded(SetupFolder, used ?? Catalog.Programs.SelectMany(p => p.Steps).Select(s => s.File)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>Remembers where programs without a verification path were found, so the next device can check them.</summary>
+    public void Learn(IEnumerable<TaskResult> results)
+    {
+        var paths = results.Where(r => r.LearnedPath is not null).ToDictionary(r => r.Program.Id, r => r.LearnedPath!);
+        // After a damaged file, only a person may decide what replaces it.
+        if (paths.Count == 0 || IsDemo || Store.LoadWarning is not null) return;
+        var catalog = Catalog with { Programs = Catalog.Programs.Select(p => p.Verify.Count == 0 && paths.TryGetValue(p.Id, out var path) ? p with { Verify = [path] } : p).ToList() };
+        // If it cannot be saved now, the next device teaches it again.
+        try { Store.Save(catalog); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+        Catalog = catalog;
     }
 
     public void RefreshDisk() => _disk?.Refresh();

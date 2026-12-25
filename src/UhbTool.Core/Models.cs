@@ -5,7 +5,7 @@ namespace UhbTool.Core;
 /// <summary>One installer to run. A program may need several, e.g. an English and an Arabic package.</summary>
 public sealed record InstallStep
 {
-    /// <summary>File inside the setupFiles folder (.exe, .msi, .ps1 or .zip).</summary>
+    /// <summary>File inside the setupFiles folder. "*" stands for the version; the highest one is used.</summary>
     public string File { get; init; } = "";
     public string Arguments { get; init; } = "";
     /// <summary>An optional step is skipped when its file is missing.</summary>
