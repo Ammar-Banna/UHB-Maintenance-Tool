@@ -33,7 +33,7 @@ public sealed class AuditProbe(ITestOutputHelper output)
         {
             try
             {
-                Application.ResourceAssembly = typeof(App).Assembly;
+                foreach (var f in typeof(Application).GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Where(f => f.FieldType == typeof(System.Reflection.Assembly))) f.SetValue(null, typeof(App).Assembly);
                 var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 app.InitializeComponent();
                 var services = new AppServices(demo: true);

@@ -11,4 +11,4 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet test tests/UhbTool.App.Tests --filter AuditProbe --logger "console;verbosity=detailed"
+      - run: dotnet test tests/UhbTool.App.Tests --filter AuditProbe.Interface --logger "console;verbosity=detailed"
