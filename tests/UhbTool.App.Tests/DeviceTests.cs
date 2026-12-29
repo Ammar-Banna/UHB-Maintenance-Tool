@@ -83,9 +83,10 @@ public sealed class DeviceTests(ITestOutputHelper output)
     [DeviceFact]
     public async Task Repairs_an_admin_account_that_cannot_be_used()
     {
-        var password = "T3st!" + Guid.NewGuid().ToString("N")[..14];
+        var password = "T3st!" + Guid.NewGuid().ToString("N")[..8];
         PowerShell.Run("if (Get-LocalUser Admin -ErrorAction SilentlyContinue) { Remove-LocalUser Admin }");
-        PowerShell.Run($"New-LocalUser Admin -Password (ConvertTo-SecureString '{password}' -AsPlainText -Force) -Disabled | Out-Null");
+        PowerShell.Run($"net user Admin '{password}' /add | Out-Null; net user Admin /active:no | Out-Null");
+        Assert.Equal("False", PowerShell.Run("(Get-LocalUser Admin).Enabled"));
         var action = new AdminUserAction();
         Assert.False(action.IsDone());
         var result = await action.RunAsync(new() { AdminPassword = password + "2" }, default);
