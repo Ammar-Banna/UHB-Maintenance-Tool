@@ -10,6 +10,7 @@ namespace UhbTool.App;
 public sealed class Loc : INotifyPropertyChanged
 {
     public static Loc Instance { get; } = new();
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string Language { get; private set; } = "ar";
@@ -19,6 +20,8 @@ public sealed class Loc : INotifyPropertyChanged
     public static string Get(string key, params object[] args) => Text.Get(key, Instance.Language, args);
     public static string Get(Msg message) => message.In(Instance.Language);
 
+    public static string List(IEnumerable<string> items) => Text.List(items, Instance.Language);
+
     public void Set(string language)
     {
         Language = language == "en" ? "en" : "ar";
@@ -26,6 +29,7 @@ public sealed class Loc : INotifyPropertyChanged
     }
 }
 
+/// <summary>Used in layouts as {app:T key}.</summary>
 [MarkupExtensionReturnType(typeof(string))]
 public sealed class TExtension(string key) : MarkupExtension
 {

@@ -13,8 +13,16 @@ public sealed class DeviceLogTests : IDisposable
 
     private static LogEntry Run(string name, string serial, params (string Id, Outcome Outcome)[] tasks) => new()
     {
-        Device = name, Serial = serial, Model = "HP <ProBook> & more", Group = "Staff Device", GroupAr = "أجهزة الموظفين", Technician = "=1+1", Finished = new(2026, 12, 25, 9, 30, 0),
-        Minutes = 12.2, Report = name + ".html", Tasks = tasks.Select(t => new LoggedTask(t.Id, t.Id, "", t.Outcome)).ToList(),
+        Device = name,
+        Serial = serial,
+        Model = "HP <ProBook> & more",
+        Group = "Staff Device",
+        GroupAr = "أجهزة الموظفين",
+        Technician = "=1+1",
+        Finished = new(2026, 12, 25, 9, 30, 0),
+        Minutes = 12.2,
+        Report = name + ".html",
+        Tasks = tasks.Select(t => new LoggedTask(t.Id, t.Id, "", t.Outcome)).ToList(),
     };
 
     [Fact]
@@ -23,24 +31,55 @@ public sealed class DeviceLogTests : IDisposable
         _log.Add(Run("PC-1", "S1", ("a", Outcome.Succeeded), ("b", Outcome.Failed), ("c", Outcome.NotRun)));
         _log.Add(Run("PC-2", "S2", ("a", Outcome.Failed)));
         _log.Add(Run("NEW-NAME", "s1", ("b", Outcome.Succeeded)));
-        var devices = DeviceLog.Summarize(_log.Read());
+        var devices = DeviceSummary.FromLog(_log.Read());
         Assert.Equal(2, devices.Count);
         Assert.Equal(("NEW-NAME", 2), (devices[0].Last.Device, devices[0].Runs));
         Assert.Equal(["c"], devices[0].Unfinished.Select(t => t.Id));
 
         _log.Add(Run("NEW-NAME", "S1", ("c", Outcome.Skipped)));
-        Assert.Empty(DeviceLog.Summarize(_log.Read())[0].Unfinished);
+        Assert.Empty(DeviceSummary.FromLog(_log.Read())[0].Unfinished);
+    }
+
+    private static LogEntry WithOthers(LogEntry run, params (string Id, Outcome Outcome)[] others) =>
+        run with { Others = others.Select(t => new LoggedTask(t.Id, t.Id, "", t.Outcome)).ToList() };
+
+    [Fact]
+    public void A_device_is_complete_only_when_nothing_in_its_group_is_left()
+    {
+        _log.Add(WithOthers(Run("A", "S1", ("settings", Outcome.Succeeded)), ("chrome", Outcome.NotRun), ("webex", Outcome.Skipped)));
+        Assert.Equal(["chrome"], DeviceSummary.FromLog(_log.Read())[0].Unfinished.Select(t => t.Id));
+
+        // Leaving out a task that has already succeeded changes nothing.
+        _log.Add(WithOthers(Run("A", "S1", ("chrome", Outcome.Succeeded)), ("settings", Outcome.NotRun)));
+        Assert.True(DeviceSummary.FromLog(_log.Read())[0].IsComplete);
+    }
+
+    [Fact]
+    public void A_failed_task_is_done_when_it_is_found_installed_later()
+    {
+        _log.Add(Run("A", "S1", ("a", Outcome.Failed)));
+        _log.Add(WithOthers(Run("A", "S1", ("b", Outcome.Succeeded)), ("a", Outcome.Skipped)));
+        Assert.True(DeviceSummary.FromLog(_log.Read())[0].IsComplete);
+    }
+
+    [Fact]
+    public void A_program_deleted_from_the_list_is_no_longer_needed()
+    {
+        _log.Add(Run("A", "S1", ("old", Outcome.Failed), ("b", Outcome.Failed)));
+        Assert.Equal(["b"], DeviceSummary.FromLog(_log.Read(), new HashSet<string> { "b" })[0].Unfinished.Select(t => t.Id));
     }
 
     [Fact]
     public void Devices_without_a_serial_are_told_apart_by_name() =>
-        Assert.Equal(2, DeviceLog.Summarize([Run("A", ""), Run("B", ""), Run("a", "")]).Count);
+        Assert.Equal(2, DeviceSummary.FromLog([Run("A", ""), Run("B", ""), Run("a", "")]).Count);
 
     [Theory]
     [InlineData(" 5CD1234XYZ ", "5CD1234XYZ")]
     [InlineData("To be filled by O.E.M.", "")]
     [InlineData("Default string", "")]
     [InlineData("0000000", "")]
+    [InlineData("None", "")]
+    [InlineData("PF3NONE7", "PF3NONE7")]
     [InlineData("", "")]
     [InlineData(null, "")]
     public void Ignores_placeholder_serials(string? given, string expected) => Assert.Equal(expected, DeviceInfo.CleanSerial(given));

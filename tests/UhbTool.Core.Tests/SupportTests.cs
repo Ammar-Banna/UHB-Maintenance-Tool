@@ -11,7 +11,7 @@ public class SupportTests
     [InlineData(931, 636)]
     public void Splits_common_disks_like_the_old_tool(long diskGb, long backupGb)
     {
-        var (plan, problem) = DiskPlan.Create(new(diskGb * G, (diskGb - 1) * G, 40 * G, false, 3, false));
+        var (plan, problem) = DiskPlan.Create(new(diskGb * G, (diskGb - 1) * G, 40 * G, false, 3));
         Assert.Null(problem);
         Assert.Equal(backupGb, DiskPlan.Gb(plan!.BackupSize));
         Assert.Equal(plan.CurrentSystemSize, plan.NewSystemSize + plan.BackupSize);
@@ -25,7 +25,7 @@ public class SupportTests
     [InlineData(476, 475, 40, true, "disk.mbrFull")]
     public void Refuses_unsafe_splits(long disk, long c, long min, bool mbr, string key)
     {
-        var (plan, problem) = DiskPlan.Create(new(disk * G, c * G, min * G, mbr, 4, false));
+        var (plan, problem) = DiskPlan.Create(new(disk * G, c * G, min * G, mbr, 4));
         Assert.Null(plan);
         Assert.Equal(key, problem!.Key);
     }
@@ -68,15 +68,28 @@ public class SupportTests
         Assert.Equal("وورد", Text.PickName("Word", "وورد", "ar"));
     }
 
-    [Fact]
-    public void Every_key_used_in_the_source_exists()
+    private static IEnumerable<string> Sources()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!Directory.Exists(Path.Combine(root!.FullName, "src"))) root = root.Parent;
-        var used = Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.*", SearchOption.AllDirectories)
-            .Where(f => (f.EndsWith(".cs") || f.EndsWith(".xaml")) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?:(?:\bnew|\bMsg|\bT|Loc\.Get)\(""|app:T )([a-z]+\.[A-Za-z]+)\b").Select(m => m.Groups[1].Value));
+        var separator = Path.DirectorySeparatorChar;
+        return Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.*", SearchOption.AllDirectories)
+            .Where(f => (f.EndsWith(".cs") || f.EndsWith(".xaml")) && !f.EndsWith("Texts.cs") && !f.Contains($"{separator}obj{separator}"))
+            .Select(File.ReadAllText);
+    }
+
+    [Fact]
+    public void Every_key_used_in_the_source_exists()
+    {
+        var used = Sources().SelectMany(text => Regex.Matches(text, @"(?:(?:\bnew|\bMsg|\bT|Loc\.Get)\(""|app:T )([a-z]+\.[A-Za-z]+)\b").Select(m => m.Groups[1].Value));
         Assert.DoesNotContain(used, k => !k.EndsWith(".exe") && !Text.All.ContainsKey(k));
+    }
+
+    [Fact]
+    public void Every_text_is_used()
+    {
+        var source = string.Concat(Sources());
+        Assert.DoesNotContain(Text.All.Keys, key => !source.Contains(key) && !key.StartsWith("outcome."));
     }
 
     [Theory]

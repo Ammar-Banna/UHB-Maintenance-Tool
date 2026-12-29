@@ -46,6 +46,11 @@ public sealed class CatalogTests : IDisposable
 
     [Theory]
     [InlineData("""{"programs":null}""")]
+    [InlineData("""{"programs":[null]}""")]
+    [InlineData("""{"programs":[{"id":"a","name":"A","steps":[{"file":"a.exe"}],"verify":null}]}""")]
+    [InlineData("""{"programs":[{"id":"a","name":"A","steps":[{"file":"a.exe"}],"verify":[null]}]}""")]
+    [InlineData("""{"groups":[{"id":"g","name":"G","programs":null}]}""")]
+    [InlineData("""{"groups":[{"id":"g","name":"G","programs":[null]}]}""")]
     [InlineData("""{"programs":[{"id":"a","name":"A","steps":[{"file":"a.exe"}]}],"groups":[{"id":"g","name":"G","programs":["zzz"]}]}""")]
     public void Unusable_file_without_backup_uses_default(string content)
     {
@@ -53,6 +58,24 @@ public sealed class CatalogTests : IDisposable
         var store = new CatalogStore(Path_);
         Assert.Equal(3, store.Load().Groups.Count);
         Assert.Equal("catalog.usedDefault", store.LoadWarning!.Key);
+    }
+
+    [Fact]
+    public void Saving_a_new_list_ends_the_warning()
+    {
+        File.WriteAllText(Path_, "{");
+        var store = new CatalogStore(Path_);
+        store.Save(store.Load());
+        Assert.Null(store.LoadWarning);
+        Assert.Equal("{", File.ReadAllText(Path_ + ".damaged"));
+    }
+
+    [Fact]
+    public void A_program_listed_twice_in_a_group_is_shown_once()
+    {
+        ProgramDef a = new() { Id = "a", Name = "A", Steps = [new() { File = "a.exe" }] };
+        GroupDef group = new() { Id = "g", Name = "G", Programs = ["a", "a"] };
+        Assert.Single(new Catalog { Programs = [a], Groups = [group] }.ProgramsOf(group));
     }
 
     [Fact]

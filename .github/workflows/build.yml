@@ -1,7 +1,6 @@
 name: Build
 on:
   push:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,8 +9,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Test the core
@@ -24,8 +23,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Publish the portable folder
@@ -45,12 +44,12 @@ jobs:
             Get-WinEvent -LogName Application -MaxEvents 5 | Format-List Message
             throw "Screenshots are missing (exit code $($p.ExitCode))"
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
           path: screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: UHB-Maintenance-Tool
           path: dist
@@ -65,8 +64,8 @@ jobs:
       matrix:
         tests: [RealInstallerTests, AnyInstallerTests]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Recognise and try real installers

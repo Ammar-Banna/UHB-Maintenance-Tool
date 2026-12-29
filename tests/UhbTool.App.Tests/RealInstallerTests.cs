@@ -1,6 +1,6 @@
 using System.IO;
 using System.Net.Http;
-using UhbTool.App.Services;
+using UhbTool.App;
 using UhbTool.Core;
 using Xunit.Abstractions;
 
@@ -57,8 +57,8 @@ public sealed class RealInstallerTests(ITestOutputHelper output) : IDisposable
     {
         var path = await Download(url, name);
         var found = InstallerDetector.Detect(path);
-        var result = await new InstallTrial(CommandBuilder.Build(new() { File = name, Arguments = found.Arguments }, path), found.ProductName ?? name, demo: false).RunAsync(default);
+        var result = await new InstallTrial(CommandBuilder.Build(new() { File = name, Arguments = found.Arguments }, path), found.ProductName ?? name).RunAsync(default);
         output.WriteLine($"{name}: {found}\n  {result}");
-        Assert.Equal((0, null, folder), (result.ExitCode, result.Window, result.InstallPath));
+        Assert.Equal((0, null, folder), (result.ExitCode, result.Window, result.VerifyPath));
     }
 }
