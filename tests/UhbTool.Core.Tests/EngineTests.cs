@@ -17,8 +17,8 @@ public class EngineTests
         public Task<int> RunAsync(Command c, CancellationToken ct) { Ran.Add(c); return OnRun(c, ct); }
         public Task ExtractZipAsync(string zip, string to, CancellationToken ct) { Extracted.Add(to); return Task.CompletedTask; }
         public void CreateDesktopShortcut(string target, string name) { }
-        public string? NewProgram;
-        public Func<string?> WatchForNewProgram(string name) => () => NewProgram;
+        public NewProgram? Appeared;
+        public Func<NewProgram?> WatchForNewProgram(string hint) => () => Appeared;
         public Task DelayAsync(TimeSpan t, CancellationToken ct) { ct.ThrowIfCancellationRequested(); Waited += t; OnDelay(this); return Task.CompletedTask; }
     }
 
@@ -44,10 +44,19 @@ public class EngineTests
         return Task.FromResult(0);
     };
 
-    private Task<List<TaskResult>> Run(params ProgramDef[] programs)
+    /// <summary>Every time limit is over at once.</summary>
+    private sealed class ImpatientTime : TimeProvider
+    {
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            base.CreateTimer(callback, state, dueTime == Timeout.InfiniteTimeSpan ? dueTime : TimeSpan.Zero, period);
+    }
+
+    private Task<List<TaskResult>> Run(params ProgramDef[] programs) => RunWith(null, programs);
+
+    private Task<List<TaskResult>> RunWith(TimeProvider? time, params ProgramDef[] programs)
     {
         var actions = new Dictionary<string, IBuiltInAction> { ["act"] = _action };
-        return new RunEngine(_host, actions, new TaskInspector(_host, actions, "/usb/setup files"))
+        return new RunEngine(_host, actions, new TaskInspector(_host, actions, "/usb/setup files"), time)
             .RunAsync(programs, new(), _events.Add, _control);
     }
 
@@ -104,7 +113,7 @@ public class EngineTests
 
     [Theory]
     [InlineData(1602, "result.userCancelled")]
-    [InlineData(1618, "result.installerBusy")]
+    [InlineData(1638, "result.otherVersion")]
     [InlineData(1603, "result.exitCode")]
     public async Task Explains_exit_codes(int code, string key)
     {
@@ -112,6 +121,47 @@ public class EngineTests
         var r = (await Run(App("a")))[0];
         Assert.Equal((Outcome.Failed, key), (r.Outcome, r.Detail.Key));
         Assert.Equal(TimeSpan.Zero, _host.Waited);
+    }
+
+    [Fact]
+    public async Task Waits_while_windows_is_busy_with_another_installation()
+    {
+        InstallersWork();
+        var work = _host.OnRun;
+        _host.OnRun = (c, t) => _host.Ran.Count < 3 ? Task.FromResult(1618) : work(c, t);
+        Assert.Equal(Outcome.Succeeded, (await Run(App("a")))[0].Outcome);
+        Assert.Contains(_events, e => e.Activity.Key == "run.waitingForWindows");
+
+        _host.OnRun = (_, _) => Task.FromResult(1618);
+        var r = (await Run(App("b")))[0];
+        Assert.Equal((Outcome.Failed, "result.installerBusy"), (r.Outcome, r.Detail.Key));
+    }
+
+    [Fact]
+    public async Task Already_installed_covers_only_its_own_step_and_keeps_the_restart()
+    {
+        ProgramDef two = App("a") with { Steps = [new() { File = "1.msu" }, new() { File = "a.exe" }] };
+        _host.OnRun = (c, _) =>
+        {
+            if (c.FileName == "wusa.exe") return Task.FromResult(2359302);
+            _host.Present.Add("path-a");
+            return Task.FromResult(3010);
+        };
+        var r = (await Run(two))[0];
+        Assert.Equal((Outcome.Succeeded, true, 2), (r.Outcome, r.RestartNeeded, _host.Ran.Count));
+
+        _host.Present.Clear();
+        Assert.Equal(Outcome.Skipped, (await Run(two with { Steps = [new() { File = "1.msu" }] }))[0].Outcome);
+    }
+
+    [Theory]
+    [InlineData(-5)]
+    [InlineData(int.MaxValue)]
+    public async Task A_strange_time_limit_does_not_stop_the_run(int minutes)
+    {
+        InstallersWork();
+        var r = await Run(App("a") with { TimeoutMinutes = minutes }, App("b"));
+        Assert.All(r, x => Assert.Equal(Outcome.Succeeded, x.Outcome));
     }
 
     [Fact]
@@ -126,7 +176,7 @@ public class EngineTests
     public async Task Hung_installer_hits_its_time_limit()
     {
         _host.OnRun = async (_, ct) => { await Task.Delay(Timeout.Infinite, ct); return 0; };
-        var r = (await Run(App("a") with { TimeoutMinutes = 0 }, App("b") with { TimeoutMinutes = 0 }));
+        var r = await RunWith(new ImpatientTime(), App("a"), App("b"));
         Assert.All(r, x => Assert.Equal("result.timeout", x.Detail.Key));
     }
 
@@ -158,13 +208,31 @@ public class EngineTests
     [Fact]
     public async Task Learns_where_a_new_program_was_installed()
     {
-        _host.OnDelay = h => { if (h.Waited > TimeSpan.FromSeconds(5)) h.NewProgram = "found"; }; // registered a little late
+        _host.OnDelay = h => { if (h.Waited > TimeSpan.FromSeconds(5)) h.Appeared = new("found", IsCertain: true); }; // registered a little late
         var r = (await Run(App("a") with { Verify = [] }))[0];
         Assert.Equal((Outcome.Succeeded, "found"), (r.Outcome, r.LearnedPath));
 
-        _host.NewProgram = null;
+        _host.Appeared = null;
         _host.OnDelay = _ => { };
         Assert.Equal("result.unverified", (await Run(App("a") with { Verify = [] }))[0].Detail.Key);
+    }
+
+    [Fact]
+    public async Task An_unrelated_program_is_no_proof_after_an_error()
+    {
+        _host.Appeared = new("other", IsCertain: false);
+        Assert.Equal("other", (await Run(App("a") with { Verify = [] }))[0].LearnedPath);
+        _host.OnRun = (_, _) => Task.FromResult(1603);
+        var r = (await Run(App("a") with { Verify = [] }))[0];
+        Assert.Equal((Outcome.Failed, null), (r.Outcome, r.LearnedPath));
+    }
+
+    [Fact]
+    public async Task Scripts_that_need_the_technician_have_a_window()
+    {
+        ProgramDef script = App("a") with { Steps = [new() { File = "a.cmd" }] };
+        await Run(script, script with { Interactive = true });
+        Assert.Equal([false, true], _host.Ran.Select(c => c.Hidden)); // the technician's tasks come first
     }
 
     [Fact]

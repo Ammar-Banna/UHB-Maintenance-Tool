@@ -1,5 +1,7 @@
 # Installer detection: design
 
+> وثيقة تاريخية من مرحلة التصميم. تغيّرت الأداة بعدها، والمرجع الحالي هو README والكود.
+
 **Status:** approved 2026-12-25 (automatic detection with a trial button, and the widest practical coverage).
 
 ## Intent

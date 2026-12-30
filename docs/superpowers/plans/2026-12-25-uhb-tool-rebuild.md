@@ -1,5 +1,7 @@
 # UHB Maintenance Tool Rebuild: Implementation Plan
 
+> وثيقة تاريخية من مرحلة التصميم. تغيّرت الأداة بعدها، والمرجع الحالي هو README والكود.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Replace the PowerShell tool with a portable, reliable, bilingual Windows app.

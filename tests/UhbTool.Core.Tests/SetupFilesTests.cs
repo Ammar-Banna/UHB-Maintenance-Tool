@@ -20,7 +20,7 @@ public sealed class SetupFilesTests : IDisposable
         Put(file);
         // The architecture after a version may stay in the pattern; what matters is that the file still matches.
         var actual = SetupFiles.PatternFor(_dir, file);
-        Assert.True(SetupFiles.Matches(actual, file));
+        Assert.True(Wildcard.Matches(actual, file));
         Assert.Equal(pattern.Contains('*'), actual.Contains('*'));
         Assert.Equal(name, SetupFiles.NameFrom(file));
     }
@@ -31,6 +31,40 @@ public sealed class SetupFilesTests : IDisposable
         Put("npp.8.9.exe", "npp.8.10.exe", "npp.8.10.txt");
         Assert.Equal("npp.8.10.exe", Path.GetFileName(SetupFiles.Resolve(_dir, "npp.*.exe")));
         Assert.Equal("none.*.exe", Path.GetFileName(SetupFiles.Resolve(_dir, "none.*.exe")));
+    }
+
+    [Theory]
+    [InlineData("npp.8.8.Installer.x64.exe", "npp.8.8.1.Installer.x64.exe")]
+    [InlineData("app-1.2.exe", "app-1.2.1.exe")]
+    [InlineData("app-1.0.0-beta.exe", "app-1.0.0.exe")]
+    [InlineData("winrar-x64-624.exe", "winrar-x64-701.exe")]
+    [InlineData("jdk-17.0.9.exe", "jdk-17.0.10.exe")]
+    public void Orders_versions(string older, string newer)
+    {
+        Assert.True(VersionOrder.Instance.Compare(older, newer) < 0);
+        Assert.True(VersionOrder.Instance.Compare(newer, older) > 0);
+        Assert.Equal(0, VersionOrder.Instance.Compare(newer, newer));
+    }
+
+    [Fact]
+    public void Arabic_digits_in_a_name_are_only_text() =>
+        Assert.True(VersionOrder.Instance.Compare("برنامج ٣ 1.2.exe", "برنامج ٣ 1.10.exe") < 0);
+
+    [Fact]
+    public void Several_versions_of_a_new_program_are_one_program()
+    {
+        Put("npp.8.8.exe", "npp.8.9.exe", "jdk-8.0.1.exe", "jdk-17.0.2.exe");
+        Assert.Equal(["jdk-17.0.2.exe", "jdk-8.0.1.exe", "npp.*.exe"], SetupFiles.NewPrograms(_dir, []).Select(p => p.Pattern));
+    }
+
+    [Fact]
+    public void Copies_a_file_in_and_never_leaves_half_of_one()
+    {
+        Put("source.bin");
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "in")).FullName;
+        SetupFiles.CopyIn(Path.Combine(_dir, "source.bin"), folder);
+        Assert.ThrowsAny<IOException>(() => SetupFiles.CopyIn(Path.Combine(_dir, "source.bin"), folder)); // it is already there
+        Assert.Equal(["source.bin"], Directory.GetFiles(folder).Select(Path.GetFileName));
     }
 
     [Fact]

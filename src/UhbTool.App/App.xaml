@@ -1,11 +1,9 @@
-<Application x:Class="UhbTool.App.App"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             ShutdownMode="OnMainWindowClose">
+<Application x:Class="UhbTool.App.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" ShutdownMode="OnMainWindowClose">
   <Application.Resources>
     <FontFamily x:Key="Plex">pack://application:,,,/Assets/#IBM Plex Sans Arabic</FontFamily>
 
-    <!-- University colours, taken from the logo -->
+    <!--  University colours, taken from the logo  -->
     <SolidColorBrush x:Key="Maroon" Color="#8C321E" />
     <SolidColorBrush x:Key="MaroonDeep" Color="#5C1D10" />
     <SolidColorBrush x:Key="Sand" Color="#F1C68E" />
@@ -18,12 +16,17 @@
     <SolidColorBrush x:Key="Good" Color="#2E6B3F" />
     <SolidColorBrush x:Key="Bad" Color="#B3261E" />
 
-    <!-- The pen nib from the university logo -->
+    <!--  The pen nib from the university logo  -->
     <Geometry x:Key="Nib">M50,0 C45,35 28,62 0,74 L28,74 C38,62 44,48 47,34 L53,34 C56,48 62,62 72,74 L100,74 C72,62 55,35 50,0 Z M49,38 C46,52 40,64 31,74 L36,80 L64,80 L69,74 C60,64 54,52 51,38 L51,62 A5,5 0 1 1 49,62 Z M36,82 L64,82 L64,90 L36,90 Z</Geometry>
 
     <Style x:Key="FocusRing">
       <Setter Property="Control.Template">
-        <Setter.Value><ControlTemplate><Rectangle Margin="-3" RadiusX="6" RadiusY="6" Stroke="{StaticResource Ink}" StrokeThickness="2" /></ControlTemplate></Setter.Value>
+        <Setter.Value>
+          <ControlTemplate>
+            <Rectangle Margin="-3" RadiusX="6" RadiusY="6" Stroke="{StaticResource Ink}"
+                       StrokeThickness="2" />
+          </ControlTemplate>
+        </Setter.Value>
       </Setter>
     </Style>
 
@@ -39,12 +42,17 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Box" CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+            <Border x:Name="Box" CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" /></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -62,8 +70,12 @@
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource MaroonDeep}" /></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource MaroonDeep}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -83,8 +95,10 @@
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
             <DockPanel Background="Transparent">
-              <Border x:Name="Box" Width="20" Height="20" CornerRadius="3" BorderThickness="1.5" BorderBrush="{StaticResource InkSoft}" Background="White" VerticalAlignment="Center">
-                <Path x:Name="Tick" Data="M4,9 L7.5,12.5 L13.5,5" Stroke="White" StrokeThickness="2.2" Visibility="Hidden" FlowDirection="LeftToRight" />
+              <Border x:Name="Box" Width="20" Height="20" CornerRadius="3"
+                      BorderThickness="1.5" BorderBrush="{StaticResource InkSoft}" Background="White" VerticalAlignment="Center">
+                <Path x:Name="Tick" Data="M4,9 L7.5,12.5 L13.5,5" Stroke="White" StrokeThickness="2.2"
+                      Visibility="Hidden" FlowDirection="LeftToRight" />
               </Border>
               <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
@@ -94,7 +108,9 @@
                 <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Maroon}" />
                 <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
               </Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.35" /></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Opacity" Value="0.35" />
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -125,13 +141,17 @@
               <ContentPresenter />
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" /></Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" />
+              </Trigger>
               <Trigger Property="IsSelected" Value="True">
                 <Setter TargetName="Box" Property="Background" Value="{StaticResource Maroon}" />
                 <Setter Property="Foreground" Value="White" />
                 <Setter Property="FontWeight" Value="SemiBold" />
               </Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5" />
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
